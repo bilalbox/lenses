@@ -1,5 +1,7 @@
 import {
+	arabicSkeleton,
 	hasArabic,
+	normalizeArabicSearch,
 	normalizeQuery,
 	stripDiacritics,
 	toBuckwalter,
@@ -70,17 +72,37 @@ export function searchVerses(
 		if (exact) push(sura, verse, exact[2], exact[3]);
 	}
 	const needle = normalizeQuery(raw);
-	const arabicNeedle = stripDiacritics(raw);
+	const arabicNeedle = normalizeArabicSearch(raw).replace(/\s+/g, " ").trim();
+	const skeleton = hasArabic(raw) ? arabicSkeleton(raw) : "";
+	const useSkeleton = skeleton.replace(/\s/g, "").length >= 3;
 	let total = seen.size;
 	if (needle.length < 2 && !jump) return { hits, total };
+	const altHits: VerseHit[] = [];
+	let altTotal = 0;
 	for (const [sura, verse, arabic, english] of rows) {
 		const englishHit = english.toLowerCase().includes(needle);
 		const arabicHit = arabicNeedle.length >= 2 && arabic.includes(arabicNeedle);
-		if (!englishHit && !arabicHit) continue;
-		total += seen.has(`${sura}:${verse}`) ? 0 : 1;
-		push(sura, verse, arabic, english);
+		if (englishHit || arabicHit) {
+			total += seen.has(`${sura}:${verse}`) ? 0 : 1;
+			push(sura, verse, arabic, english);
+			continue;
+		}
+		if (
+			useSkeleton &&
+			!seen.has(`${sura}:${verse}`) &&
+			arabicSkeleton(arabic).includes(skeleton)
+		) {
+			altTotal += 1;
+			if (altHits.length < limit) {
+				altHits.push({ sura, verse, arabic, english });
+			}
+		}
 	}
-	return { hits, total };
+	for (const hit of altHits) {
+		if (hits.length >= limit) break;
+		hits.push(hit);
+	}
+	return { hits, total: total + altTotal };
 }
 
 function sameLexeme(query: string, entry: Lexeme | undefined): boolean {

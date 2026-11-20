@@ -104,3 +104,17 @@ export function spaceLetters(text: string): string {
 export function normalizeQuery(text: string): string {
 	return stripDiacritics(text).replace(/\s+/g, " ").trim().toLowerCase();
 }
+
+/** Normalizes Arabic text for search, aligning hamza carriers (ؤ→و, ئ→ي) with the verse index. */
+export function normalizeArabicSearch(text: string): string {
+	return stripDiacritics(text).replace(/ؤ/g, "و").replace(/ئ/g, "ي");
+}
+
+/** Consonant skeleton for matching alternate spellings (omitted alif, standalone hamza, -وة→-ة). */
+export function arabicSkeleton(text: string): string {
+	return normalizeArabicSearch(text)
+		.replace(/[اء]/g, "")
+		.replace(/وه(?=\s|$)/g, "ه")
+		.replace(/\s+/g, " ")
+		.trim();
+}

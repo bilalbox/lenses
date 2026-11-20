@@ -85,6 +85,65 @@ describe("search: searchVerses", () => {
 		expect(res.hits).toHaveLength(2);
 		expect(res.total).toBe(3);
 	});
+
+	it("matches alternate Imlaei spellings against Uthmani rasm (e.g. قانتات for قنتت in 4:34)", () => {
+		const uthmaniVerses: VerseRow[] = [
+			[
+				4,
+				34,
+				"الرجال قومون علي النساء بما فضل الله بعضهم علي بعض وبما انفقوا من امولهم فالصلحت قنتت حفظت للغيب بما حفظ الله",
+				"Men are responsible for women...",
+			],
+			[
+				2,
+				3,
+				"الذين يومنون بالغيب ويقيمون الصلوه ومما رزقنهم ينفقون",
+				"Who believe in the unseen and establish prayer...",
+			],
+		];
+
+		for (const q of [
+			"قانتات",
+			"قنتت",
+			"قوامون",
+			"حافظات",
+			"أموالهم",
+			"فالصالحات",
+		]) {
+			const res = searchVerses(uthmaniVerses, q);
+			expect(
+				res.hits.map((h) => `${h.sura}:${h.verse}`),
+				q,
+			).toEqual(["4:34"]);
+		}
+
+		for (const q of ["يؤمنون", "الصلاة", "الصلوة"]) {
+			const res = searchVerses(uthmaniVerses, q);
+			expect(
+				res.hits.map((h) => `${h.sura}:${h.verse}`),
+				q,
+			).toEqual(["2:3"]);
+		}
+
+		// Standalone hamza normalization (آمنوا matches ءامنوا)
+		const amanuRes = searchVerses(mockVerses, "آمنوا");
+		expect(amanuRes.hits.map((h) => `${h.sura}:${h.verse}`)).toEqual(["59:18"]);
+	});
+
+	it("does not over-match short two-consonant words via skeleton fallback", () => {
+		const verses: VerseRow[] = [
+			[112, 1, "قل هو الله احد", "Say: He is Allah, One."],
+			[
+				2,
+				30,
+				"واذ قال ربك للملايكه",
+				"And when your Lord said to the angels...",
+			],
+		];
+		const res = searchVerses(verses, "قال");
+		expect(res.hits.map((h) => `${h.sura}:${h.verse}`)).toEqual(["2:30"]);
+		expect(res.total).toBe(1);
+	});
 });
 
 describe("search: searchExamples & countExamples", () => {
