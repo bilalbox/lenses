@@ -44,6 +44,10 @@ describe("i18n locales", () => {
 
 	it("formats quiz messages and questions", () => {
 		for (const { code, t } of locales) {
+			expect(t.quiz.chooseLensTitle, `${code} chooseLensTitle`).toBeTruthy();
+			expect(t.quiz.switchLensAria, `${code} switchLensAria`).toBeTruthy();
+			expect(t.quiz.exitToReaderAria, `${code} exitToReaderAria`).toBeTruthy();
+			expect(t.quiz.readerNav, `${code} readerNav`).toBeTruthy();
 			expect(t.quiz.openReader(2, 255), `${code} openReader`).toBeTruthy();
 			expect(t.quiz.legendTarget("كلمة"), `${code} legendTarget`).toBeTruthy();
 			expect(

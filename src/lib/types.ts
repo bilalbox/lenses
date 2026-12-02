@@ -192,14 +192,36 @@ export interface WordStats {
 
 export type VerseRef = { sura: number; verse: number };
 
+export interface FindQuery {
+	q: string;
+	/** Narrow the results to one surah. */
+	surah?: number;
+}
+
+/** `[sura, verse, text]`: one verse's translation, in `verses.json` order (`versesId.json`). */
+export type VerseTranslationRow = [number, number, string];
+
+/** Filters on the Examples page; an empty string means "any". */
+export interface ExampleQuery {
+	root: string;
+	lemma: string;
+	pos: string;
+	form: string;
+	relation: string;
+}
+
 export interface Route {
-	page: "verse" | "search" | "surahs" | "sources" | "quiz";
+	page: "verse" | "search" | "find" | "surahs" | "sources" | "quiz";
 	sura: number;
 	verse: number;
 	word?: number;
 	tab?: string;
 	/** Counterpart ayah a Mutashābih jump came from (`?target=2:58`). */
 	target?: VerseRef;
+	/** Verse text search on the find page (`#/find?q=…&s=2`). */
+	find?: FindQuery;
+	/** Examples page filters (`#/search?root=…&pos=…`). */
+	example?: Partial<ExampleQuery>;
 }
 
 export interface SyntaxConstituent {

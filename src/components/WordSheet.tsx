@@ -2,8 +2,13 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { kindGloss } from "../lib/glossary";
 import { useI18n } from "../lib/i18n/I18nContext";
 import { useVerseLayer } from "../lib/layers";
-import type { ExampleQuery } from "../lib/search";
-import type { QiraatRule, Verse, Word, WordQiraat } from "../lib/types";
+import type {
+	ExampleQuery,
+	QiraatRule,
+	Verse,
+	Word,
+	WordQiraat,
+} from "../lib/types";
 import {
 	DOCKED_SHEET_QUERY,
 	useDismissOnOutsideTap,

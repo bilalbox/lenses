@@ -12,8 +12,13 @@ import { adjacentVerse } from "../lib/manifest";
 import { sentenceOfWord } from "../lib/noorBayan";
 import { useReaderLayers } from "../lib/readerLayers";
 import type { ReaderPrefs } from "../lib/readerPrefs";
-import type { ExampleQuery } from "../lib/search";
-import type { Manifest, Verse, VerseRef, VerseSyntax } from "../lib/types";
+import type {
+	ExampleQuery,
+	Manifest,
+	Verse,
+	VerseRef,
+	VerseSyntax,
+} from "../lib/types";
 import { ChevronRightIcon } from "./Icons";
 import { NoorBayanTree } from "./NoorBayanTree";
 import { VerseSecondaryLayers } from "./VerseSecondaryLayers";

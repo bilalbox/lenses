@@ -15,17 +15,20 @@ import {
 import { useI18n } from "../lib/i18n/I18nContext";
 import type { Locale } from "../lib/i18n/types";
 import { useLayer } from "../lib/layers";
+import { openFromResults, useResultsMemory } from "../lib/resultsMemory";
 import {
 	countExamples,
 	type ExampleHit,
-	type ExampleQuery,
 	exampleFacets,
 	type Facet,
 	featureSummary,
 	searchExamples,
 } from "../lib/search";
+import { examplesEntry, recordSearch } from "../lib/searchHistory";
+import type { ExampleQuery } from "../lib/types";
 import { Combobox, type ComboboxOption } from "./Combobox";
 import { ChevronRightIcon } from "./Icons";
+import { RecentSearches } from "./RecentSearches";
 
 const empty: ExampleQuery = {
 	root: "",
@@ -37,20 +40,69 @@ const empty: ExampleQuery = {
 
 type FilterOption = ComboboxOption;
 
+/** Names a code or a code group ("N,ADJ") by its Arabic terms. */
+function codeNames(value: string, table: Record<string, { name: string }>) {
+	return [
+		...new Set(value.split(",").map((code) => table[code]?.name ?? code)),
+	].join(" / ");
+}
+
+/** The filters in words, for recent searches and the reader's way back: "نزل · فعل · أَفْعَلَ". */
+function exampleLabel(query: ExampleQuery): string {
+	return [
+		query.root,
+		query.lemma,
+		query.pos && codeNames(query.pos, POS),
+		query.form && codeNames(query.form, FORMS),
+		query.relation && codeNames(query.relation, RELATIONS),
+	]
+		.filter(Boolean)
+		.join(" · ");
+}
+
 /** Verb form only means something for verbs, so its row waits for a verb POS. */
 const isVerbPos = (pos: string) => pos.split(",").includes("V");
 
 interface Props {
-	initial?: Partial<ExampleQuery>;
+	/** The filters in the URL; missing ones mean "any". */
+	query: Partial<ExampleQuery>;
+	/** Puts edited filters in the URL, replacing the current history entry. */
+	onQuery: (next: ExampleQuery) => void;
 	onOpen: (sura: number, verse: number, word: number) => void;
+	/** Goes to another page with a new history entry (a recent search). */
+	onNavigate: (path: string) => void;
 }
 
-export function ExampleSearch({ initial, onOpen }: Props) {
+const PAGE = 40;
+
+export function ExampleSearch({
+	query: urlQuery,
+	onQuery,
+	onOpen,
+	onNavigate,
+}: Props) {
 	const { locale, t, formatNumber } = useI18n();
 	const { data: index, error } = useLayer("words");
 	const { data: verses } = useLayer("verses");
-	const [query, setQuery] = useState<ExampleQuery>({ ...empty, ...initial });
-	const [limit, setLimit] = useState(40);
+	const { root, lemma, pos, form, relation } = urlQuery;
+	// Memoized on the values: the route hands over a new object on every change.
+	const query = useMemo<ExampleQuery>(
+		() => ({
+			root: root ?? "",
+			lemma: lemma ?? "",
+			pos: pos ?? "",
+			form: form ?? "",
+			relation: relation ?? "",
+		}),
+		[root, lemma, pos, form, relation],
+	);
+	const active = Boolean(
+		query.root || query.lemma || query.pos || query.form || query.relation,
+	);
+	const { limit, setLimit, remember } = useResultsMemory(
+		PAGE,
+		Boolean(index && active),
+	);
 	const advancedActive = Boolean(
 		query.lemma || query.pos || query.form || query.relation,
 	);
@@ -130,13 +182,6 @@ export function ExampleSearch({ initial, onOpen }: Props) {
 		);
 	}, [locale, t]);
 
-	useEffect(() => {
-		if (initial) setQuery({ ...empty, ...initial });
-	}, [initial]);
-
-	const active = Boolean(
-		query.root || query.lemma || query.pos || query.form || query.relation,
-	);
 	const total = useMemo(
 		() => (index && active ? countExamples(index, query) : 0),
 		[index, query, active],
@@ -161,8 +206,8 @@ export function ExampleSearch({ initial, onOpen }: Props) {
 		[index, query, limit, active],
 	);
 	const set = (patch: Partial<ExampleQuery>) => {
-		setLimit(40);
-		setQuery((current) => ({ ...current, ...patch }));
+		setLimit(PAGE);
+		onQuery({ ...query, ...patch });
 	};
 
 	const pickPos = (pos: string) =>
@@ -182,7 +227,10 @@ export function ExampleSearch({ initial, onOpen }: Props) {
 					<button
 						key={preset.label}
 						type="button"
-						onClick={() => set(preset.query)}
+						onClick={() => {
+							setLimit(PAGE);
+							onQuery(preset.query);
+						}}
 					>
 						{preset.label}
 					</button>
@@ -192,6 +240,7 @@ export function ExampleSearch({ initial, onOpen }: Props) {
 				className="filters"
 				onSubmit={(event) => {
 					event.preventDefault();
+					if (active) recordSearch(examplesEntry(query, exampleLabel(query)));
 				}}
 			>
 				<label className="filter-text">
@@ -265,7 +314,17 @@ export function ExampleSearch({ initial, onOpen }: Props) {
 				</div>
 			) : null}
 			{index && !active ? (
-				<p className="hint">{t.examples.chooseCriteriaHint}</p>
+				<>
+					<p className="hint">{t.examples.chooseCriteriaHint}</p>
+					<RecentSearches
+						kind="examples"
+						className="recent-page"
+						onPick={(entry) => {
+							recordSearch(entry);
+							onNavigate(entry.path);
+						}}
+					/>
+				</>
 			) : null}
 			{active ? (
 				<>
@@ -300,7 +359,14 @@ export function ExampleSearch({ initial, onOpen }: Props) {
 								<li key={`${hit.sura}:${hit.verse}:${hit.word}`}>
 									<button
 										type="button"
-										onClick={() => onOpen(hit.sura, hit.verse, hit.word)}
+										onClick={() => {
+											const label = exampleLabel(query);
+											recordSearch(examplesEntry(query, label));
+											openFromResults(label, () => {
+												remember();
+												onOpen(hit.sura, hit.verse, hit.word);
+											});
+										}}
 									>
 										<span className="loc">
 											{formatNumber(hit.sura)}:{formatNumber(hit.verse)}:
@@ -322,7 +388,7 @@ export function ExampleSearch({ initial, onOpen }: Props) {
 						<button
 							type="button"
 							className="more"
-							onClick={() => setLimit((value) => value + 40)}
+							onClick={() => setLimit((value) => value + PAGE)}
 						>
 							{t.examples.showMore}
 						</button>
@@ -380,10 +446,7 @@ function withCurrent(
 	table: Record<string, { name: string }>,
 ): FilterOption[] {
 	if (!value || options.some((o) => o.value === value)) return options;
-	const name = [
-		...new Set(value.split(",").map((code) => table[code]?.name ?? code)),
-	].join(" / ");
-	return [{ name, value, about: "" }, ...options];
+	return [{ name: codeNames(value, table), value, about: "" }, ...options];
 }
 
 function SearchFacets({

@@ -194,6 +194,7 @@ export function maxStep(lens: QuizLens): WizardStep {
 
 export function initQuizSession(
 	initialLens: QuizLens = "irab",
+	saved?: Pick<QuizSessionState, "streak" | "score">,
 ): QuizSessionState {
 	return {
 		lens: initialLens,
@@ -205,8 +206,8 @@ export function initQuizSession(
 		missing: [],
 		verdict: null,
 		recorded: false,
-		streak: 0,
-		score: { solved: 0, attempts: 0 },
+		streak: saved?.streak ?? 0,
+		score: saved?.score ? { ...saved.score } : { solved: 0, attempts: 0 },
 	};
 }
 

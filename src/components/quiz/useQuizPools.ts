@@ -22,7 +22,10 @@ import type { UsuliShahid } from "../../lib/usulTypes";
 const NO_GRAMMAR: GrammarPools = { irab: [], sarf: [] };
 const OFFERED_ROLES = new Set(QUIZ_ROLES.map((role) => role.code));
 
-export function useQuizPools(manifest: Manifest): {
+export function useQuizPools(
+	manifest: Manifest,
+	usulEnabled = false,
+): {
 	pools: QuizPools;
 	loading: boolean;
 } {
@@ -33,6 +36,7 @@ export function useQuizPools(manifest: Manifest): {
 		useState<MutashabihQuizFile | null>(null);
 	const [usulBank, setUsulBank] = useState<UsuliShahid[] | null>(null);
 	const [surah2, setSurah2] = useState<SurahFile | null>(null);
+	const [usulLoading, setUsulLoading] = useState(false);
 
 	// Wave 1: Load CURATED_SURAHS immediately for fast initial paint
 	useEffect(() => {
@@ -43,16 +47,12 @@ export function useQuizPools(manifest: Manifest): {
 			// Each bank is one file; without one only its lenses are empty.
 			loadLayer("quizBank").catch(() => null),
 			loadLayer("mutashabihQuiz").catch(() => null),
-			loadLayer("usul", 2).catch(() => null),
-			loadLayer("surah", 2).catch(() => null),
 		])
-			.then(([files, bank, mutashabih, usul, s2]) => {
+			.then(([files, bank, mutashabih]) => {
 				if (cancel) return;
 				setLoadedFiles(files);
 				setGrammarBank(bank);
 				setMutashabihBank(mutashabih);
-				setUsulBank(usul ? usul.shawahid : null);
-				setSurah2(s2);
 				setLoading(false);
 
 				// Wave 2: Load EXTENDED_QUIZ_SURAHS in the background for deeper variety
@@ -78,6 +78,28 @@ export function useQuizPools(manifest: Manifest): {
 			cancel = true;
 		};
 	}, [manifest]);
+
+	useEffect(() => {
+		if (!manifest || !usulEnabled || usulBank !== null) return;
+		let cancel = false;
+		setUsulLoading(true);
+		Promise.all([
+			loadLayer("usul", 2).catch(() => null),
+			loadLayer("surah", 2).catch(() => null),
+		])
+			.then(([usul, s2]) => {
+				if (cancel) return;
+				setUsulBank(usul ? usul.shawahid : []);
+				setSurah2(s2);
+				setUsulLoading(false);
+			})
+			.catch(() => {
+				if (!cancel) setUsulLoading(false);
+			});
+		return () => {
+			cancel = true;
+		};
+	}, [manifest, usulBank, usulEnabled]);
 
 	const grammarPools = useMemo(
 		() =>
@@ -115,5 +137,5 @@ export function useQuizPools(manifest: Manifest): {
 		};
 	}, [grammarPools, mutashabihBank, manifest.units, usulPool]);
 
-	return { pools, loading };
+	return { pools, loading: loading || (usulEnabled && usulLoading) };
 }

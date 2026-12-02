@@ -14,6 +14,7 @@ import {
 	type WizardStep,
 } from "../../lib/quizSession";
 import {
+	QuizAppBar,
 	type QuizCrumb,
 	QuizLensSwitcher,
 	QuizPlace,
@@ -29,6 +30,8 @@ export interface LensProps<Q> {
 	onNext: () => void;
 	onSelectLens: (lens: QuizLens) => void;
 	onOpenInReader: (sura: number, verse: number, word?: number) => void;
+	onOpenSettings?: () => void;
+	usulEnabled: boolean;
 	/** The target word's button, scrolled into view on each question. */
 	targetBtnRef: RefObject<HTMLButtonElement | null>;
 	/** The ayah box, scrolled to the top on each question. */
@@ -80,9 +83,21 @@ export function QuizFrame({
 
 	return (
 		<div className="quiz-wizard-viewport anim-soft-enter">
+			<QuizAppBar
+				lens={lens}
+				filled={filled}
+				total={total}
+				usulEnabled={props.usulEnabled}
+				onSelectLens={props.onSelectLens}
+				onOpenSettings={props.onOpenSettings}
+			/>
 			<h1 className="quiz-page-title">{t.quiz.pageTitle}</h1>
 			<section className="quiz-wizard-top" aria-label={t.common.verse}>
-				<QuizLensSwitcher lens={lens} onSelect={props.onSelectLens} />
+				<QuizLensSwitcher
+					lens={lens}
+					usulEnabled={props.usulEnabled}
+					onSelect={props.onSelectLens}
+				/>
 
 				<div
 					key={questionKey}

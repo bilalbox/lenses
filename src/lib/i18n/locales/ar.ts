@@ -15,6 +15,7 @@ export const ar: Translations = {
 			return `${n} آية`;
 		},
 		noVersesMatch: "لا توجد آيات مطابقة.",
+		seeAll: "عرض الكل",
 		surahsNav: "السور",
 		examplesNav: "أمثلة",
 		quizNav: "اختبار",
@@ -33,6 +34,10 @@ export const ar: Translations = {
 	quiz: {
 		pageTitle: "تمارين النحو والصرف",
 		lensesAria: "عدسات الاختبار",
+		chooseLensTitle: "اختر عدسة الاختبار",
+		switchLensAria: "تبديل عدسة الاختبار",
+		exitToReaderAria: "العودة إلى القارئ",
+		readerNav: "القارئ",
 		stepsAria: "خطوات الاختبار",
 		streakLabel: "تتابع",
 		scoreLabel: "الصحيح / المحاولات",
@@ -125,6 +130,10 @@ export const ar: Translations = {
 			wujuh: "وجوه الدامغاني في بطاقة الكلمة",
 			khatib: "معجم قواعد الإعراب وشواهده (الخطيب)",
 		},
+		quizSection: "الاختبار (تجريبي)",
+		usulQuizLabel: "اختبار دلالات الألفاظ وأصول الفقه",
+		usulQuizHint:
+			"إظهار اختبار دلالات الألفاظ (قيد التطوير) في قائمة أنواع الاختبار.",
 		sourcesLink: "مصادر البيانات",
 		sourcesDescription: "استكشف مصادر البيانات اللغوية وتراخيصها.",
 		installApp: "تثبيت التطبيق",
@@ -245,6 +254,23 @@ export const ar: Translations = {
 	surahs: {
 		countEyebrow: (count: number) => `${formatNum(count, "ar")} سورة`,
 		pageTitle: "تصفح القرآن الكريم",
+	},
+	history: {
+		title: "عمليات البحث الأخيرة",
+		clearAll: "مسح",
+		removeAria: (label: string) => `حذف «${label}» من عمليات البحث الأخيرة`,
+		kindVerses: "آيات",
+		backTo: (label: string) => `نتائج «${label}»`,
+		dismissAria: "إخفاء",
+		settingsSection: "البحث",
+		rememberLabel: "تذكّر عمليات البحث الأخيرة",
+		rememberHint: "تُحفظ على هذا الجهاز فقط، ويمحوها إيقاف هذا الخيار.",
+	},
+	find: {
+		pageTitle: "البحث في الآيات",
+		emptyHint: "اكتب كلمة بالعربية أو الإنجليزية، أو موضعًا مثل ٢:٢٥٥.",
+		showing: (limit: number) => `يُعرض ${formatNum(limit, "ar")}`,
+		surahLabel: "السورة",
 	},
 	examples: {
 		rootPlaceholder: "علم",

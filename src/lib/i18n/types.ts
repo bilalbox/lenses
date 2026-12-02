@@ -31,6 +31,8 @@ export interface Translations {
 		closeSearchAria: string;
 		versesCount: (count: number) => string;
 		noVersesMatch: string;
+		/** Header search row that opens the full results page. */
+		seeAll: string;
 		surahsNav: string;
 		examplesNav: string;
 		quizNav: string;
@@ -48,6 +50,10 @@ export interface Translations {
 	quiz: {
 		pageTitle: string;
 		lensesAria: string;
+		chooseLensTitle: string;
+		switchLensAria: string;
+		exitToReaderAria: string;
+		readerNav: string;
 		stepsAria: string;
 		streakLabel: string;
 		scoreLabel: string;
@@ -131,6 +137,9 @@ export interface Translations {
 			wujuh: string;
 			khatib: string;
 		};
+		quizSection: string;
+		usulQuizLabel: string;
+		usulQuizHint: string;
 		sourcesLink: string;
 		sourcesDescription: string;
 		installApp: string;
@@ -239,6 +248,26 @@ export interface Translations {
 	surahs: {
 		countEyebrow: (count: number) => string;
 		pageTitle: string;
+	};
+	history: {
+		title: string;
+		clearAll: string;
+		removeAria: (label: string) => string;
+		/** Tag on a saved verse text search; Examples searches use `common.examplesNav`. */
+		kindVerses: string;
+		/** The reader's way back to the results page a verse was opened from. */
+		backTo: (label: string) => string;
+		dismissAria: string;
+		settingsSection: string;
+		rememberLabel: string;
+		rememberHint: string;
+	};
+	find: {
+		pageTitle: string;
+		emptyHint: string;
+		/** After the verse count when only part of the results is listed. */
+		showing: (limit: number) => string;
+		surahLabel: string;
 	};
 	examples: {
 		rootPlaceholder: string;

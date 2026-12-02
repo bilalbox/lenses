@@ -7,7 +7,9 @@ import {
 	type ReaderLayerKey,
 	type ReaderPrefs,
 } from "../lib/readerPrefs";
+import { setHistoryEnabled } from "../lib/searchHistory";
 import { useModalLifecycle } from "../lib/useModal";
+import { useHistoryEnabled } from "../lib/useSearchHistory";
 import { useSheetDrag } from "../lib/useSheetGestures";
 import { BookIcon, CheckIcon, CloseIcon, MoonIcon, SunIcon } from "./Icons";
 
@@ -18,6 +20,8 @@ interface Props {
 	onSelectTheme: (next: "light" | "dark") => void;
 	readerPrefs: ReaderPrefs;
 	onToggleReaderPref: (key: ReaderLayerKey, next: boolean) => void;
+	usulQuizEnabled: boolean;
+	onToggleUsulQuiz: (next: boolean) => void;
 	/** Background offline download; null until it starts (or with Data Saver on). */
 	library: LibraryProgress | null;
 	canInstall: boolean;
@@ -31,11 +35,14 @@ export function SettingsModal({
 	onSelectTheme,
 	readerPrefs,
 	onToggleReaderPref,
+	usulQuizEnabled,
+	onToggleUsulQuiz,
 	library,
 	canInstall,
 	onInstall,
 }: Props) {
 	const { locale, setLocale, t } = useI18n();
+	const rememberSearches = useHistoryEnabled();
 	const modalRef = useRef<HTMLDivElement>(null);
 	const { rendered, isClosing } = useModalLifecycle(isOpen, onClose, modalRef);
 	// Same grab bar as the word sheet: drag down (or tap) to put it away.
@@ -158,6 +165,54 @@ export function SettingsModal({
 								</button>
 							);
 						})}
+					</div>
+				</section>
+
+				<section className="settings-section">
+					<h3>{t.settings.quizSection}</h3>
+					<div className="settings-switch-stack">
+						<button
+							type="button"
+							role="switch"
+							aria-checked={usulQuizEnabled}
+							className="settings-switch-card"
+							onClick={() => onToggleUsulQuiz(!usulQuizEnabled)}
+						>
+							<span className="settings-switch-content">
+								<strong>{t.settings.usulQuizLabel}</strong>
+								<small>{t.settings.usulQuizHint}</small>
+							</span>
+							<span
+								className={`settings-switch${usulQuizEnabled ? " is-on" : ""}`}
+								aria-hidden="true"
+							>
+								<span className="settings-switch-thumb" />
+							</span>
+						</button>
+					</div>
+				</section>
+
+				<section className="settings-section">
+					<h3>{t.history.settingsSection}</h3>
+					<div className="settings-switch-stack">
+						<button
+							type="button"
+							role="switch"
+							aria-checked={rememberSearches}
+							className="settings-switch-card"
+							onClick={() => setHistoryEnabled(!rememberSearches)}
+						>
+							<span className="settings-switch-content">
+								<strong>{t.history.rememberLabel}</strong>
+								<small>{t.history.rememberHint}</small>
+							</span>
+							<span
+								className={`settings-switch${rememberSearches ? " is-on" : ""}`}
+								aria-hidden="true"
+							>
+								<span className="settings-switch-thumb" />
+							</span>
+						</button>
 					</div>
 				</section>
 

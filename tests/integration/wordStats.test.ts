@@ -1,8 +1,13 @@
 import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { countExamples, type ExampleQuery } from "../../src/lib/search";
-import type { SurahFile, WordIndex, WordStats } from "../../src/lib/types";
+import { countExamples } from "../../src/lib/search";
+import type {
+	ExampleQuery,
+	SurahFile,
+	WordIndex,
+	WordStats,
+} from "../../src/lib/types";
 
 const dataDir = path.resolve("public/data/quran");
 const read = <T>(file: string): T =>

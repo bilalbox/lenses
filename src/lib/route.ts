@@ -1,9 +1,52 @@
 import { getOpeningVerse, openingPath } from "./home";
-import type { Route, VerseRef } from "./types";
+import type { ExampleQuery, FindQuery, Route, VerseRef } from "./types";
 
-const SIMPLE_PAGES = new Set(["quiz", "search", "surahs", "sources"] as const);
+const SIMPLE_PAGES = new Set([
+	"quiz",
+	"search",
+	"find",
+	"surahs",
+	"sources",
+] as const);
 
-type SimplePage = "quiz" | "search" | "surahs" | "sources";
+type SimplePage = "quiz" | "search" | "find" | "surahs" | "sources";
+
+const EXAMPLE_FIELDS = ["root", "lemma", "pos", "form", "relation"] as const;
+
+/** `#/search?root=نزل&pos=V&form=IV`; empty filters stay out of the URL. */
+export function examplesPath(query: Partial<ExampleQuery> = {}): string {
+	const params = new URLSearchParams();
+	for (const field of EXAMPLE_FIELDS) {
+		const value = query[field];
+		if (value) params.set(field, value);
+	}
+	const qs = params.toString();
+	return qs ? `/search?${qs}` : "/search";
+}
+
+function parseExampleQuery(params: URLSearchParams): Partial<ExampleQuery> {
+	const query: Partial<ExampleQuery> = {};
+	for (const field of EXAMPLE_FIELDS) {
+		const value = params.get(field);
+		if (value) query[field] = value;
+	}
+	return query;
+}
+
+/** `#/find?q=رحمة&s=2`; only the query is required. */
+export function findPath(find: FindQuery): string {
+	const params = new URLSearchParams({ q: find.q });
+	if (find.surah) params.set("s", String(find.surah));
+	return `/find?${params.toString()}`;
+}
+
+function parseFindQuery(params: URLSearchParams): FindQuery {
+	const surah = Number(params.get("s"));
+	return {
+		q: params.get("q") ?? "",
+		surah: surah >= 1 && surah <= 114 ? surah : undefined,
+	};
+}
 
 function parseTab(params: URLSearchParams): string | undefined {
 	const explicit = params.get("tab") ?? params.get("lens");
@@ -69,7 +112,10 @@ export function parseRoute(hash: string): Route {
 	const head = parts[0];
 
 	if (head && (SIMPLE_PAGES as Set<string>).has(head)) {
-		return { page: head as SimplePage, ...fallback, tab, target };
+		const route: Route = { page: head as SimplePage, ...fallback, tab, target };
+		if (head === "find") route.find = parseFindQuery(params);
+		if (head === "search") route.example = parseExampleQuery(params);
+		return route;
 	}
 
 	const retired = retiredPageRoute(parts, fallback);

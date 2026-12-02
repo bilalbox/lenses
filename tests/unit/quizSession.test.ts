@@ -101,6 +101,16 @@ const fullIrab: QuizSessionEvent[] = [
 ];
 
 describe("quizSession: seeding and questions", () => {
+	it("initializes with saved lens, streak, and score when provided", () => {
+		const state = initQuizSession("sarf", {
+			streak: 3,
+			score: { solved: 5, attempts: 7 },
+		});
+		expect(state.lens).toBe("sarf");
+		expect(state.streak).toBe(3);
+		expect(state.score).toEqual({ solved: 5, attempts: 7 });
+	});
+
 	it("seeds one random question per lens", () => {
 		const state = run({
 			type: "seed",

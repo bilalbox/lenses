@@ -12,6 +12,7 @@ import type {
 	SurahQiraatFile,
 	SurahSyntaxFile,
 	VerseRow,
+	VerseTranslationRow,
 	WordIndex,
 	WordStats,
 	WujuhFile,
@@ -22,6 +23,8 @@ import type { SurahUsulFile, UsuliTaxonomyNode } from "./usulTypes";
 interface CorpusLayers {
 	manifest: Manifest;
 	verses: VerseRow[];
+	/** Indonesian Al-Mukhtasar per verse, for ID mode. */
+	versesId: VerseTranslationRow[];
 	words: WordIndex;
 	wordStats: WordStats;
 	wujuh: WujuhFile;

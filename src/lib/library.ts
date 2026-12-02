@@ -47,6 +47,7 @@ async function fill(manifest: Manifest) {
 	const urls = [
 		...surahs.map((sura) => layerUrl("surah", sura)),
 		layerUrl("verses"),
+		layerUrl("versesId"),
 		layerUrl("words"),
 		layerUrl("wordStats"),
 	];

@@ -7,26 +7,33 @@ import {
 	toBuckwalter,
 } from "./arabic";
 import { featureLines, relationFamily } from "./glossary";
-import type { Features, Lexeme, VerseRow, WordIndex, WordRow } from "./types";
+import type {
+	ExampleQuery,
+	Features,
+	Lexeme,
+	VerseRef,
+	VerseRow,
+	VerseTranslationRow,
+	WordIndex,
+	WordRow,
+} from "./types";
 
 export interface VerseHit {
 	sura: number;
 	verse: number;
 	arabic: string;
-	english: string;
+	/** Shown under the Arabic: English, or Indonesian in ID mode. */
+	translation: string;
+}
+
+export interface VerseMatch extends VerseHit {
+	/** Found by a `2:58` reference rather than by its text. */
+	jump: boolean;
 }
 
 export interface VerseSearch {
-	hits: VerseHit[];
+	hits: VerseMatch[];
 	total: number;
-}
-
-export interface ExampleQuery {
-	root: string;
-	lemma: string;
-	pos: string;
-	form: string;
-	relation: string;
 }
 
 export interface ExampleHit {
@@ -44,65 +51,79 @@ export interface ExampleHit {
 	gloss: string;
 }
 
+/** A `2:58` (or `2؛58`) query: the verse it names, if it is one. */
+export function verseJump(query: string): VerseRef | undefined {
+	const jump = query.trim().match(/^(\d{1,3})\s*[:\u061b]\s*(\d{1,3})$/);
+	if (!jump) return undefined;
+	return { sura: Number(jump[1]), verse: Number(jump[2]) };
+}
+
+/**
+ * Every verse a query finds, best first: the `2:58` jump, then direct matches,
+ * then rasm-skeleton matches. A query with Arabic letters searches the Arabic;
+ * any other query searches the translation, which is `translations` when given
+ * (rows in `rows` order) and the English column of `rows` otherwise.
+ */
+export function findVerses(
+	rows: VerseRow[],
+	query: string,
+	translations?: VerseTranslationRow[],
+): VerseMatch[] {
+	const raw = query.trim();
+	if (!raw) return [];
+	const translationOf = (row: VerseRow, index: number) => {
+		const own = translations?.[index];
+		return own && own[0] === row[0] && own[1] === row[1] ? own[2] : row[3];
+	};
+	const match = (row: VerseRow, index: number, jump = false): VerseMatch => ({
+		sura: row[0],
+		verse: row[1],
+		arabic: row[2],
+		translation: translationOf(row, index),
+		jump,
+	});
+	const found: VerseMatch[] = [];
+	const ref = verseJump(raw);
+	const jumpIndex = ref
+		? rows.findIndex((row) => row[0] === ref.sura && row[1] === ref.verse)
+		: -1;
+	const jumpRow = rows[jumpIndex];
+	if (jumpRow) found.push(match(jumpRow, jumpIndex, true));
+	const needle = normalizeQuery(raw);
+	if (needle.length < 2) return found;
+	const rest = (index: number) => index !== jumpIndex;
+	if (!hasArabic(raw)) {
+		rows.forEach((row, index) => {
+			if (
+				rest(index) &&
+				translationOf(row, index).toLowerCase().includes(needle)
+			)
+				found.push(match(row, index));
+		});
+		return found;
+	}
+	const arabicNeedle = normalizeArabicSearch(raw).replace(/\s+/g, " ").trim();
+	const skeleton = arabicSkeleton(raw);
+	const useSkeleton = skeleton.replace(/\s/g, "").length >= 3;
+	const alternates: VerseMatch[] = [];
+	rows.forEach((row, index) => {
+		if (!rest(index)) return;
+		if (arabicNeedle.length >= 2 && row[2].includes(arabicNeedle))
+			found.push(match(row, index));
+		else if (useSkeleton && arabicSkeleton(row[2]).includes(skeleton))
+			alternates.push(match(row, index));
+	});
+	return found.concat(alternates);
+}
+
 export function searchVerses(
 	rows: VerseRow[],
 	query: string,
 	limit = 24,
+	translations?: VerseTranslationRow[],
 ): VerseSearch {
-	const raw = query.trim();
-	if (!raw) return { hits: [], total: 0 };
-	const jump = raw.match(/^(\d{1,3})\s*[:\u061b]\s*(\d{1,3})$/);
-	const hits: VerseHit[] = [];
-	const seen = new Set<string>();
-	const push = (
-		sura: number,
-		verse: number,
-		arabic: string,
-		english: string,
-	) => {
-		const key = `${sura}:${verse}`;
-		if (seen.has(key)) return;
-		seen.add(key);
-		if (hits.length < limit) hits.push({ sura, verse, arabic, english });
-	};
-	if (jump) {
-		const sura = Number(jump[1]);
-		const verse = Number(jump[2]);
-		const exact = rows.find((row) => row[0] === sura && row[1] === verse);
-		if (exact) push(sura, verse, exact[2], exact[3]);
-	}
-	const needle = normalizeQuery(raw);
-	const arabicNeedle = normalizeArabicSearch(raw).replace(/\s+/g, " ").trim();
-	const skeleton = hasArabic(raw) ? arabicSkeleton(raw) : "";
-	const useSkeleton = skeleton.replace(/\s/g, "").length >= 3;
-	let total = seen.size;
-	if (needle.length < 2 && !jump) return { hits, total };
-	const altHits: VerseHit[] = [];
-	let altTotal = 0;
-	for (const [sura, verse, arabic, english] of rows) {
-		const englishHit = english.toLowerCase().includes(needle);
-		const arabicHit = arabicNeedle.length >= 2 && arabic.includes(arabicNeedle);
-		if (englishHit || arabicHit) {
-			total += seen.has(`${sura}:${verse}`) ? 0 : 1;
-			push(sura, verse, arabic, english);
-			continue;
-		}
-		if (
-			useSkeleton &&
-			!seen.has(`${sura}:${verse}`) &&
-			arabicSkeleton(arabic).includes(skeleton)
-		) {
-			altTotal += 1;
-			if (altHits.length < limit) {
-				altHits.push({ sura, verse, arabic, english });
-			}
-		}
-	}
-	for (const hit of altHits) {
-		if (hits.length >= limit) break;
-		hits.push(hit);
-	}
-	return { hits, total: total + altTotal };
+	const all = findVerses(rows, query, translations);
+	return { hits: all.slice(0, limit), total: all.length };
 }
 
 function sameLexeme(query: string, entry: Lexeme | undefined): boolean {

@@ -1,8 +1,7 @@
 import { spaceLetters } from "../lib/arabic";
 import { useI18n } from "../lib/i18n/I18nContext";
 import { useLayer } from "../lib/layers";
-import type { ExampleQuery } from "../lib/search";
-import type { LexemeCount, Segment } from "../lib/types";
+import type { ExampleQuery, LexemeCount, Segment } from "../lib/types";
 import { wordCounts } from "../lib/wordStats";
 
 interface Props {

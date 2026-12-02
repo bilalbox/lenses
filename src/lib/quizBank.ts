@@ -11,8 +11,7 @@ import {
 	SARF_CLASSES,
 	SARF_STRUCTURES,
 } from "./quizCatalog";
-import type { ExampleQuery } from "./search";
-import type { SurahFile, Verse, Word } from "./types";
+import type { ExampleQuery, SurahFile, Verse, Word } from "./types";
 import type { UsuliShahid } from "./usulTypes";
 
 /** Fast initial surahs loaded immediately on quiz open */

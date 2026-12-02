@@ -2407,10 +2407,55 @@ a.wujuh-cite:focus-visible {
 	-webkit-box-orient: vertical;
 	overflow: hidden;
 }
-.finder-count,
 .finder-empty {
 	padding: 0.45rem 0.7rem;
 	color: var(--muted);
+}
+/* Pinned to the dropdown's foot so the full results stay one tap away. */
+.finder-all {
+	position: sticky;
+	bottom: -0.35rem;
+	margin: 0.25rem -0.35rem -0.35rem;
+	padding: 0.25rem 0.35rem 0.35rem;
+	border-top: 1px solid var(--line);
+	background: var(--paper);
+}
+.finder-results .finder-all button {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.5rem;
+	color: var(--teal);
+	font-weight: 600;
+}
+.finder-results .finder-all span {
+	color: inherit;
+	display: inline;
+}
+/* Marks the row Enter opens. */
+.finder-results .finder-enter {
+	display: inline;
+	margin-inline-start: 0.4rem;
+	padding: 0 0.35rem;
+	border: 1px solid var(--line);
+	border-radius: 6px;
+	background: var(--bg-2);
+	color: var(--muted);
+	font: 600 0.75rem / 1.4 var(--sans);
+}
+.find-page .hit-en {
+	grid-column: 2;
+	color: var(--muted);
+}
+.find-page mark {
+	background: var(--gold-soft);
+	color: inherit;
+	border-radius: 4px;
+	padding: 0 2px;
+}
+.facets button:disabled {
+	opacity: 0.45;
+	cursor: default;
 }
 .verse-line {
 	gap: 0.5rem;
@@ -4223,21 +4268,279 @@ a.wujuh-cite:focus-visible {
 	line-height: 1.65;
 }
 
+.quiz-appbar {
+	display: none;
+}
+
+/* Native <dialog> lens picker bottom sheet */
+.quiz-lens-sheet:modal {
+	overscroll-behavior: contain;
+}
+
+.quiz-lens-sheet::backdrop {
+	background: rgb(16 19 17 / 0.45);
+	overflow: hidden;
+	overscroll-behavior: contain;
+}
+
+.quiz-lens-sheet[open] {
+	margin: auto 0 0;
+	width: 100%;
+	max-width: 100%;
+	max-height: 85dvh;
+	border: 0;
+	border-top: 1px solid var(--sheet-edge);
+	border-radius: 22px 22px 0 0;
+	background: var(--sheet-bg);
+	color: var(--ink);
+	box-shadow: var(--sheet-lift);
+	padding: 0 1rem max(1rem, env(safe-area-inset-bottom, 0px));
+	display: flex;
+	flex-direction: column;
+	gap: 0.75rem;
+	animation: slideUp 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.quiz-lens-sheet[data-drag-dismissed] {
+	animation: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.quiz-lens-sheet[open] {
+		animation: none;
+	}
+}
+
+.quiz-lens-sheet-handle {
+	display: flex;
+	position: sticky;
+	top: 0;
+	z-index: 2;
+	flex: none;
+	background: var(--sheet-bg);
+	touch-action: none;
+}
+
+.quiz-lens-sheet-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.75rem;
+}
+
+.quiz-lens-sheet-title {
+	margin: 0;
+	font-family: var(--serif);
+	font-size: 1.15rem;
+	font-weight: 600;
+	color: var(--ink);
+}
+
+.quiz-lens-sheet-head .sheet-close:not(:focus-visible) {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	min-width: 0;
+	min-height: 0;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+.quiz-lens-sheet-list {
+	display: grid;
+	gap: 0.45rem;
+}
+
+.quiz-lens-option {
+	display: flex;
+	align-items: center;
+	gap: 0.7rem;
+	width: 100%;
+	min-block-size: 52px;
+	padding: 0.65rem 0.85rem;
+	border-radius: 14px;
+	border: 1px solid var(--line);
+	background: var(--paper);
+	color: var(--ink);
+	font-size: 0.98rem;
+	font-weight: 600;
+	text-align: start;
+	transition:
+		background-color var(--duration-fast) ease,
+		border-color var(--duration-fast) ease;
+}
+
+.quiz-lens-option:hover {
+	border-color: var(--teal);
+}
+
+.quiz-lens-option.is-active {
+	background: var(--teal-soft);
+	border-color: var(--teal);
+	color: var(--teal);
+}
+
+.quiz-lens-option.is-active .quiz-lens-badge {
+	background: var(--teal);
+	color: #fffdf8;
+}
+
+:root[data-theme="dark"] .quiz-lens-option.is-active .quiz-lens-badge {
+	color: var(--on-accent);
+}
+
+.quiz-lens-option-title {
+	flex: 1;
+	min-width: 0;
+}
+
+.quiz-lens-option-check {
+	flex-shrink: 0;
+	color: var(--teal);
+}
+
+.quiz-lens-sheet-nav {
+	display: flex;
+	align-items: center;
+	justify-content: space-around;
+	gap: 0.5rem;
+	padding-top: 0.45rem;
+	border-top: 1px solid var(--line);
+}
+
+.quiz-lens-sheet-nav a {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-block-size: 44px;
+	padding: 0.4rem 0.85rem;
+	border-radius: 999px;
+	color: var(--muted);
+	font-size: 0.9rem;
+	font-weight: 600;
+	text-decoration: none;
+	transition:
+		background-color var(--duration-fast) ease,
+		color var(--duration-fast) ease;
+}
+
+.quiz-lens-sheet-nav a:hover {
+	background: var(--bg-2);
+	color: var(--ink);
+}
+
 /* ============================================================================
- * Quiz wizard — mobile: one document scroll, verse first, no nested traps
+ * Quiz wizard — mobile: one document scroll, standalone app stage
  * Placed last so these declarations win over desktop pane rules above.
  * ============================================================================ */
 @media (max-width: 720px) {
+	html:has(.page-quiz) {
+		scroll-padding-top: calc(3.5rem + env(safe-area-inset-top, 0px));
+		scroll-padding-bottom: calc(4.5rem + env(safe-area-inset-bottom, 0px));
+	}
+
+	.app.page-quiz .topbar {
+		display: none;
+	}
+
+	.app.page-quiz main {
+		padding: 0;
+		max-width: 100%;
+	}
+
+	.quiz-appbar {
+		position: sticky;
+		top: 0;
+		z-index: 20;
+		display: grid;
+		grid-template-columns: 44px minmax(0, 1fr) 44px;
+		align-items: center;
+		gap: 0.4rem;
+		min-block-size: 52px;
+		padding-top: max(0.3rem, env(safe-area-inset-top, 0px));
+		padding-bottom: 0.35rem;
+		padding-inline: max(0.45rem, env(safe-area-inset-left, 0px))
+			max(0.45rem, env(safe-area-inset-right, 0px));
+		background: color-mix(in srgb, var(--bg) 96%, transparent);
+		backdrop-filter: blur(12px);
+	}
+
+	.quiz-appbar-exit,
+	.quiz-appbar-settings {
+		display: inline-grid;
+		place-items: center;
+		min-block-size: 44px;
+		min-inline-size: 44px;
+		color: var(--ink);
+		text-decoration: none;
+	}
+
+	.quiz-lens-pill {
+		justify-self: center;
+		display: inline-flex;
+		align-items: center;
+		gap: 0.42rem;
+		min-block-size: 40px;
+		max-inline-size: 100%;
+		padding: 0.25rem 0.7rem 0.25rem 0.45rem;
+		border-radius: 999px;
+		border: 1px solid var(--line);
+		background: var(--paper);
+		color: var(--ink);
+		font-size: 0.88rem;
+		font-weight: 600;
+		box-shadow: var(--shadow-soft);
+	}
+
+	.quiz-lens-pill-title {
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	.quiz-lens-pill-chevron {
+		flex-shrink: 0;
+		width: 16px;
+		height: 16px;
+		color: var(--muted);
+	}
+
+	.quiz-appbar-progress {
+		position: absolute;
+		inset-inline: 0;
+		bottom: 0;
+		height: 2.5px;
+		background: var(--line);
+		overflow: hidden;
+	}
+
+	.quiz-appbar-progress .quiz-progress-fill {
+		height: 100%;
+		background: var(--teal);
+		transition: width var(--duration-med) var(--ease-out);
+	}
+
+	.quiz-page-title {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
+	}
+
 	.quiz-wizard-viewport {
 		height: auto;
 		max-height: none;
-		min-height: 0;
-		grid-template-rows: auto auto auto;
-		gap: 0.65rem;
+		min-height: 100dvh;
+		display: flex;
+		flex-direction: column;
+		gap: 0;
 	}
 
 	main:has(.quiz-wizard-viewport) {
-		padding-bottom: calc(1.25rem + env(safe-area-inset-bottom));
+		padding-bottom: 0;
 	}
 
 	.quiz-wizard-top,
@@ -4251,12 +4554,30 @@ a.wujuh-cite:focus-visible {
 		/* Stack to content; ayah is not height-capped on phones */
 		display: flex;
 		flex-direction: column;
-		padding: 0.55rem 0.7rem;
+		background: transparent;
+		border: 0;
+		border-radius: 0;
+		box-shadow: none;
+		padding: 0.7rem 0.9rem 0.55rem;
 		gap: 0.4rem;
 	}
 
+	.quiz-wizard-top .quiz-lens-switcher {
+		display: none;
+	}
+
 	.quiz-wizard-bottom {
-		padding: 0.7rem 0.8rem 0.85rem;
+		flex: 1;
+		background: var(--paper);
+		border: 0;
+		border-top: 1px solid var(--line);
+		border-radius: 20px 20px 0 0;
+		box-shadow: none;
+		padding: 0.65rem 0.95rem max(1rem, env(safe-area-inset-bottom, 0px));
+	}
+
+	.quiz-wizard-rail .quiz-progress-track {
+		display: none;
 	}
 
 	/* Ayah grows with the verse — never a nested scroller on phones */
@@ -4264,7 +4585,9 @@ a.wujuh-cite:focus-visible {
 		flex: 0 0 auto;
 		overflow: visible;
 		min-height: 0;
-		padding: 0.45rem 0.55rem 0.55rem;
+		background: transparent;
+		border-radius: 12px;
+		padding: 0.25rem 0.2rem 0.35rem;
 	}
 
 	.quiz-wizard-step-body,
@@ -4290,8 +4613,8 @@ a.wujuh-cite:focus-visible {
 	}
 
 	.quiz-wizard-actions.sticky-actions {
-		bottom: env(safe-area-inset-bottom);
-		padding-bottom: calc(0.35rem + env(safe-area-inset-bottom));
+		bottom: 0;
+		padding-bottom: max(0.5rem, env(safe-area-inset-bottom, 0px));
 	}
 }
 
@@ -5959,4 +6282,131 @@ a.wujuh-cite:focus-visible {
 .tabs button:focus-visible {
 	outline: 2px solid var(--teal);
 	outline-offset: 1px;
+}
+
+/* Recent searches: in the header dropdown, and on an empty results page. */
+.finder-recent:empty {
+	display: none;
+}
+.recent-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.5rem;
+	padding: 0.15rem 0.2rem 0.15rem 0.7rem;
+}
+.recent-head h2 {
+	margin: 0;
+	font: 600 0.78rem / 1.4 var(--sans);
+	color: var(--muted);
+}
+.recent-searches .recent-clear {
+	min-height: 44px;
+	padding: 0 0.7rem;
+	border: 0;
+	border-radius: 999px;
+	background: transparent;
+	color: var(--teal);
+	font-weight: 600;
+}
+.recent-searches .recent-clear:hover {
+	background: var(--teal-soft);
+}
+.recent-searches ul {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+.recent-searches li {
+	display: flex;
+	align-items: center;
+}
+.recent-searches .recent-open {
+	flex: 1;
+	width: auto;
+	min-width: 0;
+	min-height: 48px;
+	display: flex;
+	align-items: baseline;
+	gap: 0.6rem;
+	text-align: start;
+	border: 0;
+	border-radius: 10px;
+	background: transparent;
+	padding: 0.45rem 0.7rem;
+	color: var(--ink);
+}
+.recent-searches .recent-open:hover {
+	background: var(--teal-soft);
+}
+.recent-kind {
+	flex: none;
+	min-width: 4.5rem;
+	font: 600 0.75rem / 1.4 var(--sans);
+	color: var(--muted);
+}
+.finder-results .recent-kind {
+	display: inline;
+}
+.recent-label {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+/* Beats `.finder-results button`, which sizes the dropdown's hit rows. */
+.recent-searches .recent-remove,
+.recent-searches .recent-clear {
+	flex: none;
+	width: auto;
+}
+.recent-searches .recent-remove {
+	padding: 0;
+	opacity: 0.7;
+}
+.recent-searches .recent-remove:hover {
+	opacity: 1;
+}
+.recent-page {
+	margin-top: 1rem;
+	max-width: 40rem;
+	padding: 0.35rem;
+	border: 1px solid var(--line);
+	border-radius: 16px;
+	background: var(--paper);
+}
+
+/* The reader's way back to the results page a verse was opened from. */
+.back-to-results {
+	display: inline-flex;
+	align-items: center;
+	max-width: 100%;
+	margin-bottom: 0.75rem;
+	border: 1px solid var(--line);
+	border-radius: 999px;
+	background: var(--paper);
+}
+.back-to-results-open {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.35rem;
+	min-width: 0;
+	min-height: 44px;
+	padding: 0 0.4rem 0 0.75rem;
+	border: 0;
+	border-radius: 999px;
+	background: transparent;
+	color: var(--teal);
+	font-weight: 600;
+}
+.back-to-results-open span {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.back-to-results-open:hover {
+	background: var(--teal-soft);
+}
+.back-to-results-close {
+	min-width: 44px;
+	min-height: 44px;
 }

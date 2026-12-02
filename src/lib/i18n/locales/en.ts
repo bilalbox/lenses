@@ -10,6 +10,7 @@ export const en: Translations = {
 		versesCount: (count: number) =>
 			`${formatNum(count, "en")} ${count === 1 ? "verse" : "verses"}`,
 		noVersesMatch: "No verses match.",
+		seeAll: "See all",
 		surahsNav: "Surahs",
 		examplesNav: "Examples",
 		quizNav: "Quiz",
@@ -28,6 +29,10 @@ export const en: Translations = {
 	quiz: {
 		pageTitle: "Grammar & Morphology Drills",
 		lensesAria: "Quiz lenses",
+		chooseLensTitle: "Choose a lens",
+		switchLensAria: "Switch quiz lens",
+		exitToReaderAria: "Back to reader",
+		readerNav: "Reader",
 		stepsAria: "Quiz steps",
 		streakLabel: "streak",
 		scoreLabel: "solved / attempts",
@@ -126,6 +131,10 @@ export const en: Translations = {
 			wujuh: "Qurʾānic senses (al-Dāmaghānī) in the word sheet",
 			khatib: "Grammar & parse reference (al-Khaṭīb)",
 		},
+		quizSection: "Quiz (Experimental)",
+		usulQuizLabel: "Usūl al-Fiqh quiz (دلالات الألفاظ)",
+		usulQuizHint:
+			"Preview the early-stage legal semantics quiz in the quiz switcher.",
 		sourcesLink: "Data Sources",
 		sourcesDescription: "Explore corpus data sources and licenses.",
 		installApp: "Install App",
@@ -250,6 +259,24 @@ export const en: Translations = {
 	surahs: {
 		countEyebrow: (count: number) => `${formatNum(count, "en")} surahs`,
 		pageTitle: "Browse the Quran",
+	},
+	history: {
+		title: "Recent searches",
+		clearAll: "Clear",
+		removeAria: (label: string) => `Remove “${label}” from recent searches`,
+		kindVerses: "Verses",
+		backTo: (label: string) => `Results for “${label}”`,
+		dismissAria: "Dismiss",
+		settingsSection: "Search",
+		rememberLabel: "Remember recent searches",
+		rememberHint: "Kept on this device only. Turning this off erases them.",
+	},
+	find: {
+		pageTitle: "Search verses",
+		emptyHint:
+			"Type a word in Arabic or English, or a reference such as 2:255.",
+		showing: (limit: number) => `showing ${formatNum(limit, "en")}`,
+		surahLabel: "Surah",
 	},
 	examples: {
 		rootPlaceholder: "علم or Elm",

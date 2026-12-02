@@ -1,13 +1,19 @@
 import { describe, expect, it } from "vitest";
 import {
 	countExamples,
-	type ExampleQuery,
 	exampleFacets,
 	featureSummary,
+	findVerses,
 	searchExamples,
 	searchVerses,
+	verseJump,
 } from "../../src/lib/search";
-import type { VerseRow, WordIndex } from "../../src/lib/types";
+import type {
+	ExampleQuery,
+	VerseRow,
+	VerseTranslationRow,
+	WordIndex,
+} from "../../src/lib/types";
 
 describe("search: searchVerses", () => {
 	const mockVerses: VerseRow[] = [
@@ -143,6 +149,59 @@ describe("search: searchVerses", () => {
 		const res = searchVerses(verses, "قال");
 		expect(res.hits.map((h) => `${h.sura}:${h.verse}`)).toEqual(["2:30"]);
 		expect(res.total).toBe(1);
+	});
+});
+
+describe("search: findVerses", () => {
+	const rows: VerseRow[] = [
+		[1, 1, "بسم الله الرحمن الرحيم", "In the name of Allah, the Merciful."],
+		[1, 3, "الرحمن الرحيم", "The Entirely Merciful."],
+		[2, 1, "الم", "Alif, Lam, Meem."],
+	];
+
+	it("searches the Arabic for Arabic queries and the translation for Latin ones", () => {
+		expect(
+			findVerses(rows, "الرحمن").map((h) => `${h.sura}:${h.verse}`),
+		).toEqual(["1:1", "1:3"]);
+		expect(findVerses(rows, "merciful").map((h) => h.translation)).toEqual([
+			"In the name of Allah, the Merciful.",
+			"The Entirely Merciful.",
+		]);
+	});
+
+	it("searches and shows a given translation instead of the English", () => {
+		const indonesian: VerseTranslationRow[] = [
+			[1, 1, "Dengan nama Allah Yang Maha Pengasih."],
+			[1, 3, "Yang Maha Pengasih lagi Maha Penyayang."],
+			[2, 1, "Alif Lām Mīm."],
+		];
+		const hits = findVerses(rows, "penyayang", indonesian);
+		expect(hits.map((h) => [`${h.sura}:${h.verse}`, h.translation])).toEqual([
+			["1:3", "Yang Maha Pengasih lagi Maha Penyayang."],
+		]);
+		expect(findVerses(rows, "merciful", indonesian)).toEqual([]);
+		// Arabic queries still search the Arabic, and show the given translation.
+		expect(findVerses(rows, "الم", indonesian)[0]?.translation).toBe(
+			"Alif Lām Mīm.",
+		);
+	});
+
+	it("falls back to the English when a translation row is out of step", () => {
+		const shifted: VerseTranslationRow[] = [[9, 9, "salah"]];
+		expect(findVerses(rows, "merciful", shifted)[0]?.translation).toBe(
+			"In the name of Allah, the Merciful.",
+		);
+	});
+
+	it("puts a verse-reference jump first", () => {
+		const [first] = findVerses(rows, "2:1");
+		expect(first).toMatchObject({ sura: 2, verse: 1, jump: true });
+	});
+
+	it("recognizes verse references", () => {
+		expect(verseJump(" 2 : 255 ")).toEqual({ sura: 2, verse: 255 });
+		expect(verseJump("2؛255")).toEqual({ sura: 2, verse: 255 });
+		expect(verseJump("2:255 light")).toBeUndefined();
 	});
 });
 

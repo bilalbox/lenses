@@ -10,7 +10,7 @@ import {
 	type QuizSessionState,
 	type WizardStep,
 } from "../../lib/quizSession";
-import type { ExampleQuery } from "../../lib/search";
+import type { ExampleQuery } from "../../lib/types";
 import type { QuizCrumb } from "../QuizChrome";
 import { QuizStepHead } from "../QuizChrome";
 import { GrammarFrame, type TokenMarks } from "./GrammarFrame";

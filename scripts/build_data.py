@@ -828,6 +828,8 @@ def main() -> None:
     align_miss = 0
     units = []
     verse_rows = []
+    # Indonesian Al-Mukhtasar per verse, for search in ID mode; same order as verse_rows.
+    verse_id_rows = []
     root_ids: dict[str, int] = {}
     lemma_ids: dict[str, int] = {}
     word_rows = []
@@ -928,6 +930,7 @@ def main() -> None:
                 built["af"] = ar_note["af"]
             built_verses.append(built)
             verse_rows.append([sura, number, norm_ar(verse["ar"]), built["en"]])
+            verse_id_rows.append([sura, number, built["mk"]])
 
         meta = chapters[sura]
         unit = {
@@ -971,6 +974,7 @@ def main() -> None:
     write_json(OUT / "words.json", {"roots": roots, "lemmas": lemmas, "rows": word_rows})
     write_json(OUT / "wordStats.json", word_stats(word_rows, roots, lemmas))
     write_json(OUT / "verses.json", verse_rows)
+    write_json(OUT / "versesId.json", verse_id_rows)
     partial = [u for u in units if 0 < u["syntax"] < u["verses"]]
     missing = [u["n"] for u in units if u["syntax"] == 0]
     sentence_total = sum(treebank_verses.values())

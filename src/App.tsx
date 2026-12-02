@@ -1,25 +1,23 @@
-import {
-	type ReactNode,
-	Suspense,
-	useCallback,
-	useEffect,
-	useRef,
-	useState,
-} from "react";
+import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { AppPages, navigateHash } from "./components/AppPages";
+import { BackToResults } from "./components/BackToResults";
+import { Finder } from "./components/Finder";
 import {
 	ChevronLeftIcon,
 	ChevronRightIcon,
-	CloseIcon,
 	GearIcon,
 	SearchIcon,
 } from "./components/Icons";
 import { SettingsModal } from "./components/SettingsModal";
-import { stripDiacritics } from "./lib/arabic";
-import { openingPath, rememberVerse } from "./lib/home";
+import {
+	openingPath,
+	rememberPath,
+	rememberVerse,
+	resumePath,
+} from "./lib/home";
 import { normalizeDigits } from "./lib/i18n/format";
 import { useI18n } from "./lib/i18n/I18nContext";
-import { loadLayer, useLayer } from "./lib/layers";
+import { useLayer } from "./lib/layers";
 import {
 	type LibraryProgress,
 	startLibrary,
@@ -27,33 +25,22 @@ import {
 } from "./lib/library";
 import { adjacentVerse } from "./lib/manifest";
 import {
+	isQuizLens,
+	loadUsulQuizEnabled,
+	saveUsulQuizEnabled,
+} from "./lib/quizPrefs";
+import {
 	loadReaderPrefs,
 	type ReaderLayerKey,
 	type ReaderPrefs,
 	saveReaderPrefs,
 } from "./lib/readerPrefs";
-import { parseRoute, retiredPageRedirect } from "./lib/route";
-import { type ExampleQuery, searchVerses, type VerseHit } from "./lib/search";
-import type { Manifest } from "./lib/types";
+import { clearResultsTrail } from "./lib/resultsMemory";
+import { examplesPath, parseRoute, retiredPageRedirect } from "./lib/route";
+import type { ExampleQuery, Manifest, Route } from "./lib/types";
 
-function highlight(text: string, needle: string) {
-	if (needle.length < 2) return text;
-	const parts: (string | ReactNode)[] = [];
-	let cursor = 0;
-	const lower = text.toLowerCase();
-	const target = needle.toLowerCase();
-	while (cursor < text.length) {
-		const at = lower.indexOf(target, cursor);
-		if (at < 0) {
-			parts.push(text.slice(cursor));
-			break;
-		}
-		if (at > cursor) parts.push(text.slice(cursor, at));
-		parts.push(<mark key={at}>{text.slice(at, at + target.length)}</mark>);
-		cursor = at + target.length;
-	}
-	return parts;
-}
+/** Pages a verse opened from results can go between without losing the way back. */
+const TRAIL_PAGES = new Set<Route["page"]>(["verse", "find", "search"]);
 
 function stepAdjacentVerse(
 	manifest: Manifest,
@@ -95,9 +82,24 @@ function isTypingTarget(target: EventTarget | null) {
 	);
 }
 
+function rememberRoute(route: Route) {
+	if (route.page === "verse") {
+		rememberVerse(route.sura, route.verse);
+		rememberPath(`/${route.sura}/${route.verse}`);
+	} else if (route.page === "quiz") {
+		rememberPath(isQuizLens(route.tab) ? `/quiz?lens=${route.tab}` : "/quiz");
+	} else if (route.page === "surahs") {
+		rememberPath("/surahs");
+	} else if (route.page === "search") {
+		rememberPath(examplesPath(route.example));
+	}
+}
+
 export function App() {
 	const { t, dir, formatNumber } = useI18n();
-	const [route, setRoute] = useState(() => parseRoute(location.hash));
+	const [route, setRoute] = useState(() =>
+		parseRoute(location.hash || `#${resumePath()}`),
+	);
 	const { data: manifest, error } = useLayer("manifest");
 	const [theme, setTheme] = useState(
 		() => document.documentElement.dataset.theme || "light",
@@ -105,14 +107,11 @@ export function App() {
 	const [readerPrefs, setReaderPrefs] = useState<ReaderPrefs>(() =>
 		loadReaderPrefs(),
 	);
-	const [query, setQuery] = useState("");
-	const [hits, setHits] = useState<VerseHit[]>([]);
-	const [hitTotal, setHitTotal] = useState(0);
+	const [usulQuizEnabled, setUsulQuizEnabled] = useState<boolean>(() =>
+		loadUsulQuizEnabled(),
+	);
 	const [searchOpen, setSearchOpen] = useState(false);
 	const [settingsOpen, setSettingsOpen] = useState(false);
-	const [seed, setSeed] = useState<Partial<ExampleQuery> | undefined>(
-		undefined,
-	);
 	const [install, setInstall] = useState<BeforeInstallPromptEvent | null>(null);
 	const [library, setLibrary] = useState<LibraryProgress | null>(null);
 	// Verse stepping only means something in the reader.
@@ -164,7 +163,7 @@ export function App() {
 	}, [searchOpen]);
 
 	useEffect(() => {
-		if (!location.hash) location.replace(`#${openingPath()}`);
+		if (!location.hash) location.replace(`#${resumePath()}`);
 		const onHash = () => {
 			const redirect = retiredPageRedirect(location.hash);
 			if (redirect) location.replace(`#${redirect}`);
@@ -176,8 +175,14 @@ export function App() {
 	}, []);
 
 	useEffect(() => {
-		if (route.page === "verse") rememberVerse(route.sura, route.verse);
-	}, [route.page, route.sura, route.verse]);
+		rememberRoute(route);
+	}, [route]);
+
+	// The reader's way back to results lasts while the reader moves between
+	// verses and results; going anywhere else ends it.
+	useEffect(() => {
+		if (!TRAIL_PAGES.has(route.page)) clearResultsTrail();
+	}, [route.page]);
 
 	useEffect(() => {
 		return watchLibrary(setLibrary);
@@ -200,28 +205,6 @@ export function App() {
 		return () => window.removeEventListener("beforeinstallprompt", onPrompt);
 	}, []);
 
-	useEffect(() => {
-		const trimmed = query.trim();
-		if (trimmed.length < 1) {
-			setHits([]);
-			return;
-		}
-		let cancel = false;
-		loadLayer("verses")
-			.then((rows) => {
-				if (cancel) return;
-				const found = searchVerses(rows, trimmed);
-				setHits(found.hits);
-				setHitTotal(found.total);
-			})
-			.catch(() => {
-				if (!cancel) setHits([]);
-			});
-		return () => {
-			cancel = true;
-		};
-	}, [query]);
-
 	const selectTheme = (next: "light" | "dark") => {
 		document.documentElement.dataset.theme = next;
 		localStorage.setItem("lenses-theme", next);
@@ -230,7 +213,7 @@ export function App() {
 		if (themeColorMeta) {
 			themeColorMeta.setAttribute(
 				"content",
-				next === "dark" ? "#101311" : "#0f6e66",
+				next === "dark" ? "#101311" : "#f3efe6",
 			);
 		}
 	};
@@ -243,17 +226,23 @@ export function App() {
 		});
 	};
 
-	const openHit = (hit: VerseHit) => {
-		setSearchOpen(false);
-		setQuery("");
-		navigateHash(`/${hit.sura}/${hit.verse}`);
+	const toggleUsulQuiz = (next: boolean) => {
+		saveUsulQuizEnabled(next);
+		setUsulQuizEnabled(next);
 	};
 
 	const openSearch = (next: Partial<ExampleQuery> = {}) => {
-		setSeed(next);
-		navigateHash("/search");
 		setSearchOpen(false);
+		navigateHash(examplesPath(next));
 	};
+
+	// Editing a search in place: the URL follows without a new history entry,
+	// and the route updates now rather than on a later hashchange, so a
+	// controlled input never sees a stale value.
+	const replacePath = useCallback((path: string) => {
+		history.replaceState(history.state, "", `#${path}`);
+		setRoute(parseRoute(location.hash));
+	}, []);
 
 	return (
 		<div className={`app page-${route.page}`}>
@@ -264,73 +253,12 @@ export function App() {
 				>
 					{t.common.appName}
 				</a>
-				<div
-					id="finder"
-					ref={finderRef}
-					className={`finder${searchOpen ? " is-open" : ""}`}
-				>
-					<SearchIcon className="finder-icon" aria-hidden="true" />
-					<input
-						type="search"
-						enterKeyHint="go"
-						aria-keyshortcuts="/ Control+K Meta+K"
-						value={query}
-						dir="auto"
-						placeholder={t.common.searchPlaceholder}
-						aria-label={t.common.searchAria}
-						onChange={(event) => {
-							setQuery(event.target.value);
-							setSearchOpen(true);
-						}}
-						onFocus={() => setSearchOpen(true)}
-						onKeyDown={(event) => {
-							if (event.key === "Enter" && hits[0]) {
-								event.preventDefault();
-								openHit(hits[0]);
-							}
-							if (event.key === "Escape") {
-								event.stopPropagation();
-								event.currentTarget.blur();
-								closeSearch(searchOpen);
-							}
-						}}
-					/>
-					<span className="finder-kbd" aria-hidden="true">
-						/
-					</span>
-					<button
-						type="button"
-						className="icon-button finder-close"
-						aria-label={t.common.closeSearchAria}
-						onClick={() => closeSearch(true)}
-					>
-						<CloseIcon />
-					</button>
-					{searchOpen && query.trim() ? (
-						<ul className="finder-results">
-							{hits.length ? (
-								<li className="finder-count">
-									{t.common.versesCount(hitTotal)}
-								</li>
-							) : (
-								<li className="finder-empty">{t.common.noVersesMatch}</li>
-							)}
-							{hits.map((hit) => (
-								<li key={`${hit.sura}:${hit.verse}`}>
-									<button type="button" onClick={() => openHit(hit)}>
-										<b>
-											{hit.sura}:{hit.verse}
-										</b>
-										<span className="hit-ar" lang="ar" dir="rtl">
-											{highlight(hit.arabic, stripDiacritics(query))}
-										</span>
-										<span className="hit-en">{hit.english}</span>
-									</button>
-								</li>
-							))}
-						</ul>
-					) : null}
-				</div>
+				<Finder
+					finderRef={finderRef}
+					open={searchOpen}
+					onOpen={() => setSearchOpen(true)}
+					onClose={closeSearch}
+				/>
 				<nav>
 					<a
 						href="#/surahs"
@@ -380,6 +308,7 @@ export function App() {
 						<span />
 					</div>
 				) : null}
+				{route.page === "verse" ? <BackToResults /> : null}
 				<Suspense
 					fallback={
 						<div className="skeleton page-skeleton" aria-hidden="true">
@@ -394,8 +323,10 @@ export function App() {
 							manifest={manifest}
 							route={route}
 							readerPrefs={readerPrefs}
-							seed={seed}
+							usulQuizEnabled={usulQuizEnabled}
 							openSearch={openSearch}
+							replacePath={replacePath}
+							onOpenSettings={() => setSettingsOpen(true)}
 						/>
 					) : null}
 				</Suspense>
@@ -455,6 +386,8 @@ export function App() {
 				onSelectTheme={selectTheme}
 				readerPrefs={readerPrefs}
 				onToggleReaderPref={toggleReaderPref}
+				usulQuizEnabled={usulQuizEnabled}
+				onToggleUsulQuiz={toggleUsulQuiz}
 				library={library}
 				canInstall={Boolean(install)}
 				onInstall={() => {

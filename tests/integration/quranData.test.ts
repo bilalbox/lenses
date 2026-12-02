@@ -12,6 +12,7 @@ import type {
 	SurahQiraatFile,
 	SurahSyntaxFile,
 	VerseRow,
+	VerseTranslationRow,
 	WordIndex,
 } from "../../src/lib/types";
 
@@ -58,6 +59,30 @@ describe("integration: Quran dataset integrity", () => {
 		const last = verses[6235];
 		expect(last?.[0]).toBe(114);
 		expect(last?.[1]).toBe(6);
+	});
+
+	it("versesId.json is the surahs' Indonesian Al-Mukhtasar, row for row with verses.json", () => {
+		const verses: VerseRow[] = JSON.parse(fs.readFileSync(versesPath, "utf-8"));
+		const indonesian: VerseTranslationRow[] = JSON.parse(
+			fs.readFileSync(path.join(dataDir, "versesId.json"), "utf-8"),
+		);
+		expect(indonesian).toHaveLength(verses.length);
+		indonesian.forEach((row, index) => {
+			expect(row.slice(0, 2)).toEqual(verses[index]?.slice(0, 2));
+			expect(row[2]).toBeTruthy();
+		});
+		for (const sura of [1, 2, 114]) {
+			const file: SurahFile = JSON.parse(
+				fs.readFileSync(
+					path.join(dataDir, "surah", `${String(sura).padStart(3, "0")}.json`),
+					"utf-8",
+				),
+			);
+			for (const verse of file.verses) {
+				const row = indonesian.find((r) => r[0] === sura && r[1] === verse.v);
+				expect(row?.[2]).toBe(verse.mk);
+			}
+		}
 	});
 
 	it("validates structural invariants across sample surahs (001, 002, 059, 114)", () => {

@@ -9,6 +9,7 @@ export const id: Translations = {
 		closeSearchAria: "Tutup pencarian",
 		versesCount: (count: number) => `${formatNum(count, "id")} ayat`,
 		noVersesMatch: "Tidak ada ayat yang cocok.",
+		seeAll: "Lihat semua",
 		surahsNav: "Surah",
 		examplesNav: "Contoh",
 		quizNav: "Kuis",
@@ -27,6 +28,10 @@ export const id: Translations = {
 	quiz: {
 		pageTitle: "Latihan Nahwu & Sharaf",
 		lensesAria: "Lensa kuis",
+		chooseLensTitle: "Pilih lensa kuis",
+		switchLensAria: "Ganti lensa kuis",
+		exitToReaderAria: "Kembali ke pembaca",
+		readerNav: "Pembaca",
 		stepsAria: "Langkah kuis",
 		streakLabel: "beruntun",
 		scoreLabel: "benar / percobaan",
@@ -127,6 +132,9 @@ export const id: Translations = {
 			wujuh: "Ragam makna ad-Damaghani di lembar kata",
 			khatib: "Referensi tata bahasa & iʿrāb (al-Khatib)",
 		},
+		quizSection: "Kuis (Eksperimental)",
+		usulQuizLabel: "Kuis Ushul Fikih (دلالات الألفاظ)",
+		usulQuizHint: "Tampilkan kuis semantik hukum tahap awal di pemilih kuis.",
 		sourcesLink: "Sumber Data",
 		sourcesDescription: "Jelajahi sumber data korpus dan lisensi",
 		installApp: "Pasang Aplikasi",
@@ -247,6 +255,25 @@ export const id: Translations = {
 	surahs: {
 		countEyebrow: (count: number) => `${formatNum(count, "id")} surah`,
 		pageTitle: "Jelajahi Al-Qur'an",
+	},
+	history: {
+		title: "Pencarian terakhir",
+		clearAll: "Hapus",
+		removeAria: (label: string) => `Hapus “${label}” dari pencarian terakhir`,
+		kindVerses: "Ayat",
+		backTo: (label: string) => `Hasil untuk “${label}”`,
+		dismissAria: "Tutup",
+		settingsSection: "Pencarian",
+		rememberLabel: "Ingat pencarian terakhir",
+		rememberHint:
+			"Hanya disimpan di perangkat ini. Mematikannya akan menghapusnya.",
+	},
+	find: {
+		pageTitle: "Cari ayat",
+		emptyHint:
+			"Ketik kata dalam bahasa Arab atau Inggris, atau rujukan seperti 2:255.",
+		showing: (limit: number) => `menampilkan ${formatNum(limit, "id")}`,
+		surahLabel: "Surah",
 	},
 	examples: {
 		rootPlaceholder: "علم atau Elm",

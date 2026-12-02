@@ -18,11 +18,23 @@ export default defineConfig({
 				short_name: "عدسات",
 				description:
 					"Quranic Arabic word by word: morphology, a dependency tree, and classical iʿrāb.",
-				theme_color: "#0f6e66",
+				theme_color: "#f3efe6",
 				background_color: "#f3efe6",
 				display: "standalone",
 				start_url: "/",
 				lang: "en",
+				shortcuts: [
+					{
+						name: "Quiz — اختبار",
+						short_name: "Quiz",
+						url: "/#/quiz",
+					},
+					{
+						name: "Surahs — السور",
+						short_name: "Surahs",
+						url: "/#/surahs",
+					},
+				],
 				icons: [
 					{
 						src: "icons/icon-192.png",

@@ -23,8 +23,8 @@ import {
 	SARF_CLASSES,
 	SARF_STRUCTURES,
 } from "./quizCatalog";
-import type { ExampleQuery } from "./search";
 import type {
+	ExampleQuery,
 	SurahFile,
 	SurahSyntaxFile,
 	SyntaxSentence,

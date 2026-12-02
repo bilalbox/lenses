@@ -5,12 +5,14 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" type="image/png" sizes="64x64" href="/favicon.png" />
     <link rel="apple-touch-icon" href="/icons/icon-192.png" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta
       name="description"
       content="Lenses explores Quranic Arabic word by word: morphology, dependency syntax, and classical iʿrāb."
     />
-    <meta name="theme-color" content="#0f6e66" />
+    <meta name="theme-color" content="#f3efe6" />
     <title>عدسات — Lenses</title>
     <script>
       (() => {
@@ -23,7 +25,7 @@
         document.documentElement.dataset.theme = theme;
         const themeColorMeta = document.querySelector('meta[name="theme-color"]');
         if (themeColorMeta) {
-          themeColorMeta.setAttribute("content", theme === "dark" ? "#101311" : "#0f6e66");
+          themeColorMeta.setAttribute("content", theme === "dark" ? "#101311" : "#f3efe6");
         }
 
         const storedLang = localStorage.getItem("lenses-lang");

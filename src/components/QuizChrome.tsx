@@ -1,18 +1,252 @@
 /** Quiz chrome shared by every lens: lens tabs, the ayah's place, and the step rail. */
 
-import type { ReactNode } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
+import { openingPath } from "../lib/home";
 import { useI18n } from "../lib/i18n/I18nContext";
 import { surahLabel } from "../lib/manifest";
 import { getLensLabel, type QuizLens } from "../lib/quizCatalog";
 import type { QuizSessionState, WizardStep } from "../lib/quizSession";
+import { useSheetDrag } from "../lib/useSheetGestures";
+import {
+	CheckIcon,
+	ChevronDownIcon,
+	ChevronLeftIcon,
+	ChevronRightIcon,
+	CloseIcon,
+	GearIcon,
+} from "./Icons";
 
 export const LENS_ORDER: QuizLens[] = ["irab", "sarf", "mutashabih", "usul"];
 
+function visibleLenses(usulEnabled: boolean): QuizLens[] {
+	return usulEnabled ? LENS_ORDER : LENS_ORDER.filter((l) => l !== "usul");
+}
+
+function isPointerOutsideDialog(
+	event: PointerEvent,
+	dialog: HTMLDialogElement,
+) {
+	const rect = dialog.getBoundingClientRect();
+	return (
+		event.clientX < rect.left ||
+		event.clientX > rect.right ||
+		event.clientY < rect.top ||
+		event.clientY > rect.bottom
+	);
+}
+
+function QuizLensSheet({
+	open,
+	lens,
+	usulEnabled = false,
+	onSelect,
+	onClose,
+}: {
+	open: boolean;
+	lens: QuizLens;
+	usulEnabled?: boolean;
+	onSelect: (lens: QuizLens) => void;
+	onClose: () => void;
+}) {
+	const { locale, t } = useI18n();
+	const dialogRef = useRef<HTMLDialogElement>(null);
+	const handleDrag = useSheetDrag(dialogRef, {
+		onDismiss: () => dialogRef.current?.close(),
+		onTap: () => dialogRef.current?.close(),
+	});
+
+	useEffect(() => {
+		const dialog = dialogRef.current;
+		if (!dialog) return;
+		dialog.setAttribute("closedby", "any");
+
+		const onNativeClose = () => onClose();
+		dialog.addEventListener("close", onNativeClose);
+
+		if ("closedBy" in HTMLDialogElement.prototype) {
+			return () => dialog.removeEventListener("close", onNativeClose);
+		}
+
+		// Safari lacks closedby="any"; require both press and release outside.
+		let pressedOutside = false;
+		const onPointerDown = (event: PointerEvent) => {
+			pressedOutside = isPointerOutsideDialog(event, dialog);
+		};
+		const onPointerUp = (event: PointerEvent) => {
+			if (pressedOutside && isPointerOutsideDialog(event, dialog)) {
+				dialog.close();
+			}
+			pressedOutside = false;
+		};
+		dialog.addEventListener("pointerdown", onPointerDown);
+		dialog.addEventListener("pointerup", onPointerUp);
+		return () => {
+			dialog.removeEventListener("close", onNativeClose);
+			dialog.removeEventListener("pointerdown", onPointerDown);
+			dialog.removeEventListener("pointerup", onPointerUp);
+		};
+	}, [onClose]);
+
+	useEffect(() => {
+		const dialog = dialogRef.current;
+		if (!dialog) return;
+		if (open) {
+			dialog.style.transform = "";
+			dialog.style.transition = "";
+			delete dialog.dataset.dragDismissed;
+			if (!dialog.open) dialog.showModal();
+		} else if (dialog.open) {
+			dialog.close();
+		}
+	}, [open]);
+
+	const closeSheet = () => dialogRef.current?.close();
+
+	return (
+		<dialog
+			ref={dialogRef}
+			className="quiz-lens-sheet"
+			aria-labelledby="quiz-lens-sheet-title"
+		>
+			<button
+				type="button"
+				className="sheet-handle quiz-lens-sheet-handle"
+				aria-label={t.settings.closeAria}
+				{...handleDrag}
+			/>
+			<header className="quiz-lens-sheet-head">
+				<h1 id="quiz-lens-sheet-title" className="quiz-lens-sheet-title">
+					{t.quiz.chooseLensTitle}
+				</h1>
+				<button
+					type="button"
+					className="icon-button sheet-close"
+					onClick={closeSheet}
+					aria-label={t.settings.closeAria}
+				>
+					<CloseIcon />
+				</button>
+			</header>
+			<div className="quiz-lens-sheet-list">
+				{visibleLenses(usulEnabled).map((l) => {
+					const info = getLensLabel(l, locale);
+					const active = lens === l;
+					return (
+						<button
+							key={l}
+							type="button"
+							// biome-ignore lint/a11y/noAutofocus: focus active lens option when modal sheet opens
+							autoFocus={active}
+							aria-pressed={active}
+							className={`quiz-lens-option${active ? " is-active" : ""}`}
+							onClick={() => {
+								onSelect(l);
+								closeSheet();
+							}}
+						>
+							<span className="quiz-lens-badge" lang="ar">
+								{info.badge}
+							</span>
+							<span className="quiz-lens-option-title">{info.title}</span>
+							{active ? <CheckIcon className="quiz-lens-option-check" /> : null}
+						</button>
+					);
+				})}
+			</div>
+			<nav className="quiz-lens-sheet-nav" aria-label={t.common.appName}>
+				<a href={`#${openingPath()}`} onClick={closeSheet}>
+					{t.quiz.readerNav}
+				</a>
+				<a href="#/surahs" onClick={closeSheet}>
+					{t.common.surahsNav}
+				</a>
+				<a href="#/search" onClick={closeSheet}>
+					{t.common.examplesNav}
+				</a>
+			</nav>
+		</dialog>
+	);
+}
+
+/** Compact mobile app bar: reader back link, lens picker pill, settings, and progress hairline. */
+export function QuizAppBar({
+	lens,
+	filled,
+	total,
+	usulEnabled = false,
+	onSelectLens,
+	onOpenSettings,
+}: {
+	lens: QuizLens;
+	filled: number;
+	total: number;
+	usulEnabled?: boolean;
+	onSelectLens: (lens: QuizLens) => void;
+	onOpenSettings?: () => void;
+}) {
+	const { locale, dir, t } = useI18n();
+	const [sheetOpen, setSheetOpen] = useState(false);
+	const info = getLensLabel(lens, locale);
+	const pct = Math.round((filled / Math.max(total, 1)) * 100);
+
+	return (
+		<>
+			<header className="quiz-appbar">
+				<a
+					href={`#${openingPath()}`}
+					className="icon-button quiz-appbar-exit"
+					aria-label={t.quiz.exitToReaderAria}
+				>
+					{dir === "rtl" ? <ChevronRightIcon /> : <ChevronLeftIcon />}
+				</a>
+				<button
+					type="button"
+					className="quiz-lens-pill"
+					aria-haspopup="dialog"
+					aria-expanded={sheetOpen}
+					aria-label={`${t.quiz.switchLensAria}: ${info.title}`}
+					onClick={() => setSheetOpen(true)}
+				>
+					<span className="quiz-lens-badge" lang="ar">
+						{info.badge}
+					</span>
+					<span className="quiz-lens-pill-title">{info.title}</span>
+					<ChevronDownIcon className="quiz-lens-pill-chevron" />
+				</button>
+				{onOpenSettings ? (
+					<button
+						type="button"
+						className="icon-button quiz-appbar-settings"
+						onClick={onOpenSettings}
+						aria-label={t.settings.buttonAria}
+					>
+						<GearIcon />
+					</button>
+				) : (
+					<span aria-hidden="true" />
+				)}
+				<div className="quiz-appbar-progress" aria-hidden="true">
+					<div className="quiz-progress-fill" style={{ width: `${pct}%` }} />
+				</div>
+			</header>
+			<QuizLensSheet
+				open={sheetOpen}
+				lens={lens}
+				usulEnabled={usulEnabled}
+				onSelect={onSelectLens}
+				onClose={() => setSheetOpen(false)}
+			/>
+		</>
+	);
+}
+
 export function QuizLensSwitcher({
 	lens,
+	usulEnabled = false,
 	onSelect,
 }: {
 	lens: QuizLens;
+	usulEnabled?: boolean;
 	onSelect: (lens: QuizLens) => void;
 }) {
 	const { locale, t } = useI18n();
@@ -22,7 +256,7 @@ export function QuizLensSwitcher({
 			role="tablist"
 			aria-label={t.quiz.lensesAria}
 		>
-			{LENS_ORDER.map((l) => {
+			{visibleLenses(usulEnabled).map((l) => {
 				const info = getLensLabel(l, locale);
 				const active = lens === l;
 				return (

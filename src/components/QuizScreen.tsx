@@ -6,6 +6,7 @@ import { useCallback, useEffect, useReducer, useRef } from "react";
 import type { MutashabihQuestion } from "../lib/mutashabihQuiz";
 import type { QuizQuestion, SarfQuestion, UsulQuestion } from "../lib/quizBank";
 import type { QuizLens } from "../lib/quizCatalog";
+import { loadQuizProgress, saveQuizProgress } from "../lib/quizPrefs";
 import {
 	activeQuestion,
 	initQuizSession,
@@ -13,8 +14,7 @@ import {
 	type QuizSessionState,
 	reduceQuizSession,
 } from "../lib/quizSession";
-import type { ExampleQuery } from "../lib/search";
-import type { Manifest } from "../lib/types";
+import type { ExampleQuery, Manifest } from "../lib/types";
 import { IrabLens } from "./quiz/IrabLens";
 import { MutashabihLens } from "./quiz/MutashabihLens";
 import type { LensProps } from "./quiz/QuizFrame";
@@ -25,15 +25,21 @@ import { useQuizPools } from "./quiz/useQuizPools";
 export function QuizScreen({
 	manifest,
 	initialLens,
+	usulQuizEnabled = false,
+	onLensChange,
 	onOpenInReader,
 	onOpenSearch,
+	onOpenSettings,
 }: {
 	manifest: Manifest;
 	initialLens?: QuizLens;
+	usulQuizEnabled?: boolean;
+	onLensChange?: (lens: QuizLens) => void;
 	onOpenInReader: (sura: number, verse: number, word?: number) => void;
 	onOpenSearch?: (seed: Partial<ExampleQuery>) => void;
+	onOpenSettings?: () => void;
 }) {
-	const { pools: quizPools, loading } = useQuizPools(manifest);
+	const { pools: quizPools, loading } = useQuizPools(manifest, usulQuizEnabled);
 	// The reducer reads the pools of the latest render.
 	const pools = useRef(quizPools);
 	pools.current = quizPools;
@@ -41,15 +47,48 @@ export function QuizScreen({
 		(state: QuizSessionState, event: QuizSessionEvent) =>
 			reduceQuizSession(state, event, pools.current),
 		initialLens,
-		(initLens) => initQuizSession(initLens),
+		(initLens) => {
+			const saved = loadQuizProgress();
+			const requested = initLens ?? saved.lens;
+			const startLens =
+				requested === "usul" && !usulQuizEnabled ? "irab" : requested;
+			return initQuizSession(startLens, {
+				streak: saved.streak,
+				score: saved.score,
+			});
+		},
 	);
 	const { lens } = session;
+	const syncedInitialUrl = useRef(false);
 
 	useEffect(() => {
+		if (syncedInitialUrl.current) return;
+		syncedInitialUrl.current = true;
+		if (!initialLens && onLensChange) onLensChange(lens);
+	}, [initialLens, lens, onLensChange]);
+
+	useEffect(() => {
+		saveQuizProgress({
+			lens: session.lens,
+			streak: session.streak,
+			score: session.score,
+		});
+	}, [session.lens, session.streak, session.score]);
+
+	useEffect(() => {
+		if (!usulQuizEnabled) {
+			if (session.lens === "usul") {
+				dispatch({ type: "selectLens", lens: "irab" });
+			}
+			if (initialLens === "usul") {
+				onLensChange?.("irab");
+			}
+			return;
+		}
 		if (initialLens && initialLens !== session.lens) {
 			dispatch({ type: "selectLens", lens: initialLens });
 		}
-	}, [initialLens, session.lens]);
+	}, [initialLens, onLensChange, session.lens, usulQuizEnabled]);
 	const targetBtnRef = useRef<HTMLButtonElement | null>(null);
 	const ayahBoxRef = useRef<HTMLDivElement | null>(null);
 	const { irab: irabPool, sarf: sarfPool } = quizPools;
@@ -85,8 +124,10 @@ export function QuizScreen({
 		}
 	}, [questionId, lens]);
 
-	const handleSelectLens = (nextLens: QuizLens) =>
+	const handleSelectLens = (nextLens: QuizLens) => {
 		dispatch({ type: "selectLens", lens: nextLens });
+		onLensChange?.(nextLens);
+	};
 	const handleNextRandom = () =>
 		dispatch({ type: "next", random: Math.random() });
 	const handleSubmit = useCallback(() => dispatch({ type: "submit" }), []);
@@ -125,6 +166,8 @@ export function QuizScreen({
 		onNext: handleNextRandom,
 		onSelectLens: handleSelectLens,
 		onOpenInReader,
+		onOpenSettings,
+		usulEnabled: usulQuizEnabled,
 		targetBtnRef,
 		ayahBoxRef,
 	};
