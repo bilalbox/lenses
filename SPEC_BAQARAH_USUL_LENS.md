@@ -28,6 +28,7 @@ Produce a brief `PLAN.md` summarizing how this spike maps onto `lenses`'s existi
 ## 1. Architectural Concept: The "Usuli Lens" (`dalalat-al-alfaz`)
 
 Within `lenses`, **Dalalat al-Alfaz & Shawahid Usuliyyah** functions as an analytical lens layered over Quranic spans:
+
 - **Anchor:** A specific token span (`verseKey: "2:282"`, `wordStart: 12`, `wordEnd: 12`, `phrase: "فَاكْتُبُوهُ"`).
 - **Lens Overlay:** Maps the span to its _Usuli_ classification (`AMR_NADB`), grammatical trigger (`صيغة الأمر`), default vs. operative implication (`الوجوب -> الندب`), shifting contextual clue (`القرينة الصارفة` in `2:283`), and legal derivation (`وجه الدلالة`).
 - **Interactive Modes:**

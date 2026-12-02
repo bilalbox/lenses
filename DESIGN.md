@@ -104,6 +104,7 @@ Lenses is a precision instrument designed for the deep, contemplative study of Q
 The interface adheres to an aesthetic of deliberate restraint: warm parchment and obsidian canvas surfaces, fine hairline structural boundaries, and refined classical typography. Controls and cards do not announce themselves as software chrome; they remain minimal and unobtrusive, allowing the sacred Uthmani text and analytical diagrams to command the reader's full attention.
 
 **Key Characteristics:**
+
 - **Analytical Clarity:** Grammar relations, dependencies, and phonetic features are prioritized as first-class visual data.
 - **Minimal Chrome:** Controls and containers recede; there are no decorative borders, no drop-shadow noise, and no artificial gradients.
 - **Harmonious Dual-Mode Palette:** Warm studio parchment in light mode and deep obsidian in dark mode, both engineered for hours of continuous reading.
@@ -165,6 +166,7 @@ The Modern Semantic Studio palette draws inspiration from classical botanical in
 ## Layout
 
 The spatial model prioritizes undisturbed reading while providing instant access to analytical depth on demand:
+
 - **Two-Column Reading Stage (Desktop):** The central reading viewport hosts the verse toolbar, Quranic ayah, interactive dependency tree, and commentary tabs (max-width 1180px, centered). Word inspection slides smoothly into a sticky 360px sidebar sheet without obstructing the verse.
 - **Fluid Single-Column Stack (Mobile):** On viewports under 1100px, verse stepping (previous · `sura:verse` · next) lives in the bottom dock (`.dock`) on the reader, and the word sheet docks as a non-blocking bottom sheet (45vh, expandable) that rests _on_ the dock, never over it, and never climbs past the topbar. No scrim: the verse above stays readable and tappable, and tapping the open word again puts it away. The open sheet reads as a raised plane (`--sheet-bg`, a teal-lit top edge `--sheet-edge`, an upward `--sheet-lift` shadow).
 - **One Bottom-Sheet Behavior:** Every bottom sheet (word sheet, settings under 720px) shares one gesture set (`useSheetDrag`): a pinned grab bar that tracks the finger, drag down or flick to dismiss, drag up to expand where a taller state exists, and a tap outside to dismiss. No visible ×; it surfaces only for keyboard focus, and Escape always closes. Settings stays modal (scrim, focus trap); the word sheet stays non-blocking. The desktop word sidebar keeps a quiet × since it has no grab bar.

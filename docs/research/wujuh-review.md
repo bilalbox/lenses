@@ -5,10 +5,12 @@ This document describes the quality-control pipeline comparing al-Ḥusayn ibn M
 ## Background & Objective
 
 In _Lenses_, word sheets display both:
+
 1. **Meaning gloss (`m`)**: A concise contextual definition from Tafsir Center (`quran.db`).
 2. **Senses in the Qur'ān (`wujūh`)**: al-Dāmaghānī's classical categorization of the polysemic senses (_wujūh_) of each root/word across the Qur'ān.
 
 Often the sense label given by al-Dāmaghānī differs from the word gloss:
+
 - **Case 1: Legitimate classical exegesis / authorial viewpoint.** For instance, in 16:125 (`بِٱلْحِكْمَةِ`), al-Dāmaghānī explicitly classifies the sense as `القرآن` ("يعني القرآن ونحوه"), whereas modern tafsīr glosses it as `حسن التصرف والصواب في القول والفعل`. This is not an extraction bug; it is an authentic classical viewpoint documented by al-Dāmaghānī.
 - **Case 2: Extraction artifacts.** Issues in the OCR/text parsing such as:
   - Labels incorporating post-citation explanations (`انتهينا إلى الصخرة` instead of `انتهى`).
@@ -49,6 +51,7 @@ To maintain textual integrity while systematically curing errors, the system ope
 ### Tier 1: Deterministic Linter
 
 `audit_wujuh.py` analyzes every placed citation against the verse and word metadata, assigning deterministic lint flags:
+
 - `label-headword`: The extracted label still starts with the headword.
 - `label-cut`: The label exceeds the word cutoff and may be truncated.
 - `label-quote`: The label contains words copied from the cited Qur'anic fragment.

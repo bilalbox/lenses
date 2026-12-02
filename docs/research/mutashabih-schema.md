@@ -12,6 +12,7 @@
 _Al-Mutashābih al-Lafẓī_ (المتشابه اللفظي) refers to Quranic verses that share substantial phrasing but differ in nuanced lexical choices, word order (_taqdīm wa taʾkhīr_), additions or omissions (_ziyādah wa nuqṣān_), or vocalic inflection (_iʿrāb_). In Quranic pedagogy, these verses are central to both memorization retention (_ḍabṭ_) and deep exegetical appreciation (_tawjīh_).
 
 This research establishes:
+
 1. **Multi-Source Data Fusion**: A hybrid dataset merging **Waqar144** (1,635 Huffāẓ-curated pairs across 30 Juz, CC0), **Quranpedia** (4,307 entries with classical Arabic ḍabṭ and tawjīh rules), and an **In-house N-gram/LCS matcher** (9,096 verbatim 4-gram pairs mined across all 6,236 verses directly from Tanzil `words.json`).
 2. **Build-Time Token-Level Diffing**: An offline sequence matcher that precomputes exact word-by-word diff tags (`exact`, `haraka`, `diff`, `extra`) aligned directly with Tanzil 1-based word IDs (`n`), completely eliminating runtime diff overhead on mobile clients.
 3. **Lazy-Loaded Partitioning**: Partitioned per-surah files (`public/data/quran/mutashabih/NNN.json`), adhering strictly to Lenses' static delivery budget (<40 KB for Surah 2, ~4 KB average).
@@ -31,6 +32,7 @@ This research establishes:
 ### Conclusion on Sources
 
 The optimal dataset strategy is a **three-tier synthesis**:
+
 1. **Core Pair Inventory**: Combine Waqar144's 1,635 curated Huffāẓ pairs with our in-house 4-gram / 3-gram mining over `words.json`.
 2. **Precomputed Diff Spans**: Run our in-house sequence diff algorithm across all pairs to produce authoritative word token statuses.
 3. **Exegesis Enrichment**: Attach Arabic Ḍabṭ rules and Tawjīh notes from Quranpedia (and English notes from HifzLink seed) to matching pairs.
@@ -42,6 +44,7 @@ The optimal dataset strategy is a **three-tier synthesis**:
 ### 3.1 Why Naive N-Grams Fail on Canonical Mutashabihat
 
 In Surah 2:58 vs 7:161:
+
 - 2:58: `وَإِذْ قُلْنَا ٱدْخُلُوا۟ هَٰذِهِ ٱلْقَرْيَةَ فَكُلُوا۟ مِنْهَا حَيْثُ شِئْتُمْ رَغَدًا وَٱدْخُلُوا۟ ٱلْبَابَ سُجَّدًا وَقُولُوا۟ حِطَّةٌ...`
 - 7:161: `وَإِذْ قِيلَ لَهُمُ ٱسْكُنُوا۟ هَٰذِهِ ٱلْقَرْيَةَ وَكُلُوا۟ مِنْهَا حَيْثُ شِئْتُمْ وَقُولُوا۟ حِطَّةٌ وَٱدْخُلُوا۟ ٱلْبَابَ سُجَّدًا...`
 
@@ -73,6 +76,7 @@ Our proposed build-time diff algorithm operates in 4 steps:
 ### 3.3 Mutashābih Category Taxonomy
 
 Every match is classified into a canonical category:
+
 1. `identical`: Full-verse repetition (e.g. Ar-Rahman refrains, Al-Mursalat).
 2. `shared_opening`: Identical opening run of 3+ words (_matāleʿ al-āyāt_).
 3. `shared_ending`: Identical concluding run of 3+ words (_fawāṣil al-āyāt_).
