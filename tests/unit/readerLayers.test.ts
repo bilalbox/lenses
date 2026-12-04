@@ -9,11 +9,12 @@ describe("readerLayers: drawers on arrival", () => {
 			mutashabih: false,
 			asbab: false,
 			usul: false,
+			balagha: false,
 		});
 	});
 
 	it("opens only the deep-linked drawer", () => {
-		for (const tab of ["mutashabih", "asbab", "usul"] as const) {
+		for (const tab of ["mutashabih", "asbab", "usul", "balagha"] as const) {
 			const drawers = drawersForTab(tab);
 			expect(drawers[tab], tab).toBe(true);
 			expect(

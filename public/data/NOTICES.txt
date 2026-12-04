@@ -254,3 +254,9 @@ Source: Digitized edition via thahabi.org (https://thahabi.org/book/20680)
 Description: Alphabetical reference compendium of Arabic grammatical particles,
 syntactical tools, and i'rab parse models with Quranic verse citations, and an
 appendix of complete model parsing for Surah al-Fatihah and al-Baqarah 1-25.
+
+------------------------------------------------------------
+Burhan, Amthal & QuranMetaphor (NoorBayan)
+Source: https://github.com/NoorBayan/Burhan, https://github.com/NoorBayan/Amthal, and https://github.com/NoorBayan/QuranMetaphor
+License: MIT (Burhan, QuranMetaphor) and CC BY 4.0 (Amthal dataset).
+Used for the Balaghah (figurative language) reader layer and Balaghah quiz lens.

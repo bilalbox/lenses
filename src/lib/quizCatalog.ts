@@ -586,7 +586,7 @@ export function getSignMeta(code: QuizSign): SignMeta {
 	return QUIZ_SIGNS.find((s) => s.code === code) ?? QUIZ_SIGNS[0]!;
 }
 
-export type QuizLens = "irab" | "sarf" | "mutashabih" | "usul";
+export type QuizLens = "irab" | "sarf" | "mutashabih" | "usul" | "balagha";
 
 export const SARF_CLASSES: Record<
 	string,
@@ -872,6 +872,11 @@ export function getLensLabel(
 			en: { title: "Usūl al-Fiqh", badge: "أصول" },
 			ar: { title: "دلالات الألفاظ وأصول الفقه", badge: "أصول" },
 			id: { title: "Ushul Fikih", badge: "أصول" },
+		},
+		balagha: {
+			en: { title: "Balāghah", badge: "بلاغة" },
+			ar: { title: "البلاغة والبيان", badge: "بلاغة" },
+			id: { title: "Balaghah", badge: "بلاغة" },
 		},
 	};
 	return map[lens][locale];

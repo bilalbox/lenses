@@ -2,6 +2,7 @@ import type { QuizLens } from "./quizCatalog";
 
 const STORAGE_KEY = "lenses-quiz-progress";
 const USUL_ENABLED_KEY = "lenses-quiz-usul-enabled";
+const BALAGHA_ENABLED_KEY = "lenses-quiz-balagha-enabled";
 
 export interface QuizProgress {
 	lens: QuizLens;
@@ -22,7 +23,8 @@ export function isQuizLens(
 		value === "irab" ||
 		value === "sarf" ||
 		value === "mutashabih" ||
-		value === "usul"
+		value === "usul" ||
+		value === "balagha"
 	);
 }
 
@@ -56,19 +58,35 @@ export function saveQuizProgress(progress: QuizProgress): void {
 	}
 }
 
-export function loadUsulQuizEnabled(): boolean {
+function loadQuizFlag(key: string): boolean {
 	try {
-		return localStorage.getItem(USUL_ENABLED_KEY) === "1";
+		return localStorage.getItem(key) === "1";
 	} catch {
 		return false;
 	}
 }
 
-export function saveUsulQuizEnabled(enabled: boolean): void {
+function saveQuizFlag(key: string, enabled: boolean): void {
 	try {
-		if (enabled) localStorage.setItem(USUL_ENABLED_KEY, "1");
-		else localStorage.removeItem(USUL_ENABLED_KEY);
+		if (enabled) localStorage.setItem(key, "1");
+		else localStorage.removeItem(key);
 	} catch {
 		// private browsing / quota
 	}
+}
+
+export function loadUsulQuizEnabled(): boolean {
+	return loadQuizFlag(USUL_ENABLED_KEY);
+}
+
+export function saveUsulQuizEnabled(enabled: boolean): void {
+	saveQuizFlag(USUL_ENABLED_KEY, enabled);
+}
+
+export function loadBalaghaQuizEnabled(): boolean {
+	return loadQuizFlag(BALAGHA_ENABLED_KEY);
+}
+
+export function saveBalaghaQuizEnabled(enabled: boolean): void {
+	saveQuizFlag(BALAGHA_ENABLED_KEY, enabled);
 }

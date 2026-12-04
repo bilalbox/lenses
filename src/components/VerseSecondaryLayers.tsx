@@ -4,6 +4,7 @@ import type { ReaderLayers } from "../lib/readerLayers";
 import { verseRefParam } from "../lib/route";
 import type { Manifest, Verse, VerseRef } from "../lib/types";
 import { AsbabSection } from "./AsbabSection";
+import { BalaghaSection } from "./BalaghaSection";
 import { IrabViews } from "./IrabViews";
 import { MutashabihSection } from "./MutashabihSection";
 import { UsulSection } from "./UsulSection";
@@ -205,6 +206,9 @@ export function VerseSecondaryLayers({
 	const mutashabihMatches = layers.mutashabih.matches;
 	const verseAsbab = layers.asbab.narrations;
 	const usulShawahid = layers.usul.shawahid;
+	const balaghaData = layers.balagha.data;
+	const balaghaCount =
+		(balaghaData?.figures?.length ?? 0) + (balaghaData?.concepts?.length ?? 0);
 	const showNahw = Boolean(nahwPanel);
 
 	return (
@@ -331,6 +335,26 @@ export function VerseSecondaryLayers({
 								})
 							}
 						/>
+					</div>
+				</details>
+			) : null}
+
+			{balaghaData && balaghaCount > 0 ? (
+				<details
+					className="verse-layer balagha-block"
+					open={drawers.balagha}
+					onToggle={(event) => setDrawer("balagha", event.currentTarget.open)}
+				>
+					<summary>
+						<span className="verse-layer-title">
+							{t.verse.balaghaSectionTitle}
+						</span>
+						<span className="verse-layer-meta">
+							{t.verse.balaghaBadge(balaghaCount)}
+						</span>
+					</summary>
+					<div className="verse-layer-body">
+						<BalaghaSection data={balaghaData} onSelectWord={onSelect} />
 					</div>
 				</details>
 			) : null}

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import type { BalaghaQuizFile, SurahBalaghaFile } from "./balaghaTypes";
 import { lexiconUrl } from "./lexicon";
 import type { QuizBankFile } from "./quizBank";
 import type {
@@ -33,6 +34,7 @@ interface CorpusLayers {
 	quizBank: QuizBankFile;
 	usulTaxonomy: UsuliTaxonomyNode[];
 	irabDictionary: IrabDictionaryFile;
+	balaghaQuiz: BalaghaQuizFile;
 }
 
 /** One file per surah, at `/data/quran/{kind}/{nnn}.json`. */
@@ -42,6 +44,7 @@ interface SurahLayers {
 	qiraat: SurahQiraatFile;
 	mutashabih: SurahMutashabihFile;
 	usul: SurahUsulFile;
+	balagha: SurahBalaghaFile;
 }
 
 type CorpusLayer = keyof CorpusLayers;

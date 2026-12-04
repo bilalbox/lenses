@@ -4,6 +4,8 @@
  * bank. Loading more surahs only appends, so pool indices stay put.
  */
 import { useEffect, useMemo, useState } from "react";
+import { buildBalaghaPool } from "../../lib/balaghaQuiz";
+import type { BalaghaQuizFile } from "../../lib/balaghaTypes";
 import { loadLayer } from "../../lib/layers";
 import { toMutashabihQuestions } from "../../lib/mutashabihQuiz";
 import {
@@ -25,6 +27,7 @@ const OFFERED_ROLES = new Set(QUIZ_ROLES.map((role) => role.code));
 export function useQuizPools(
 	manifest: Manifest,
 	usulEnabled = false,
+	balaghaEnabled = false,
 ): {
 	pools: QuizPools;
 	loading: boolean;
@@ -34,6 +37,8 @@ export function useQuizPools(
 	const [loading, setLoading] = useState(true);
 	const [mutashabihBank, setMutashabihBank] =
 		useState<MutashabihQuizFile | null>(null);
+	const [balaghaBank, setBalaghaBank] = useState<BalaghaQuizFile | null>(null);
+	const [balaghaLoading, setBalaghaLoading] = useState(false);
 	const [usulBank, setUsulBank] = useState<UsuliShahid[] | null>(null);
 	const [surah2, setSurah2] = useState<SurahFile | null>(null);
 	const [usulLoading, setUsulLoading] = useState(false);
@@ -78,6 +83,25 @@ export function useQuizPools(
 			cancel = true;
 		};
 	}, [manifest]);
+
+	useEffect(() => {
+		if (!manifest || !balaghaEnabled || balaghaBank !== null) return;
+		let cancel = false;
+		setBalaghaLoading(true);
+		loadLayer("balaghaQuiz")
+			.catch(() => null)
+			.then((balagha) => {
+				if (cancel) return;
+				setBalaghaBank(balagha);
+				setBalaghaLoading(false);
+			})
+			.catch(() => {
+				if (!cancel) setBalaghaLoading(false);
+			});
+		return () => {
+			cancel = true;
+		};
+	}, [balaghaBank, balaghaEnabled, manifest]);
 
 	useEffect(() => {
 		if (!manifest || !usulEnabled || usulBank !== null) return;
@@ -126,6 +150,12 @@ export function useQuizPools(
 		});
 	}, [usulBank, surah2]);
 
+	const balaghaPool = useMemo(
+		() =>
+			balaghaBank ? buildBalaghaPool(balaghaBank, manifest, loadedFiles) : [],
+		[balaghaBank, manifest, loadedFiles],
+	);
+
 	const pools = useMemo<QuizPools>(() => {
 		return {
 			...grammarPools,
@@ -134,8 +164,15 @@ export function useQuizPools(
 				? toMutashabihQuestions(mutashabihBank, manifest.units)
 				: [],
 			usul: usulPool,
+			balagha: balaghaPool,
 		};
-	}, [grammarPools, mutashabihBank, manifest.units, usulPool]);
+	}, [grammarPools, mutashabihBank, manifest.units, usulPool, balaghaPool]);
 
-	return { pools, loading: loading || (usulEnabled && usulLoading) };
+	return {
+		pools,
+		loading:
+			loading ||
+			(usulEnabled && usulLoading) ||
+			(balaghaEnabled && balaghaLoading),
+	};
 }

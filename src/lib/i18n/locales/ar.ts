@@ -109,6 +109,28 @@ export const ar: Translations = {
 			revealHeading: (wordAr: string) => `التحليل الصرفي الكامل لـ ﴿${wordAr}﴾`,
 			rootInExamples: (root: string) => `شواهد الجذر (${root}) ↗`,
 		},
+		balagha: {
+			modeAll: "الكل",
+			modeQarinah: "حدّد القرينة",
+			modePillars: "طابق الأركان",
+			spotQarinahPrompt:
+				"اضغط على الكلمة التي تمثّل القرينة (المانعة من إرادة المعنى الحقيقي) في الآية:",
+			spotQarinahHint: "اللفظ المظلّل بالذهبي هو موضع المجاز.",
+			metaphorTypePrompt: "ما نوع الاستعارة أو التصنيف البلاغي لهذا التعبير؟",
+			domainPrompt: "ما المجال التصوري (المصدر ← الهدف) الذي تبنيه الصورة؟",
+			mapSubjectPrompt: "حدّد المشبّه / المستعار له:",
+			mapImagePrompt: "حدّد المشبّه به / المستعار منه:",
+			mapGroundPrompt: "حدّد وجه الشبه / العلاقة:",
+			mapTypePrompt: "ما التصنيف البلاغي الدقيق لهذه الصورة؟",
+			stepQarinahCrumb: "القرينة",
+			stepTypeCrumb: "النوع",
+			stepDomainCrumb: "المجال",
+			stepSubjectCrumb: "المشبّه",
+			stepImageCrumb: "المشبّه به",
+			stepGroundCrumb: "الوجه",
+			reviewTitle: "مراجعة التحليل البلاغي",
+			submitButton: "تحقق من الإجابة",
+		},
 	},
 	settings: {
 		title: "الإعدادات",
@@ -129,11 +151,14 @@ export const ar: Translations = {
 			qiraat: "القراءات العشر في بطاقة الكلمة",
 			wujuh: "وجوه الدامغاني في بطاقة الكلمة",
 			khatib: "معجم قواعد الإعراب وشواهده (الخطيب)",
+			balagha: "البلاغة والتصوير البياني (برهان)",
 		},
 		quizSection: "الاختبار (تجريبي)",
 		usulQuizLabel: "اختبار دلالات الألفاظ وأصول الفقه",
 		usulQuizHint:
 			"إظهار اختبار دلالات الألفاظ (قيد التطوير) في قائمة أنواع الاختبار.",
+		balaghaQuizLabel: "اختبار البلاغة والتصوير البياني",
+		balaghaQuizHint: "إظهار اختبار التشبيه والاستعارة في قائمة أنواع الاختبار.",
 		sourcesLink: "مصادر البيانات",
 		sourcesDescription: "استكشف مصادر البيانات اللغوية وتراخيصها.",
 		installApp: "تثبيت التطبيق",
@@ -166,6 +191,9 @@ export const ar: Translations = {
 		usulBadge: (count: number) =>
 			`دلالات الألفاظ والأصول (${formatNum(count, "ar")})`,
 		usulSectionTitle: "دلالات الألفاظ والشواهد الأصولية",
+		balaghaBadge: (count: number) =>
+			`البلاغة والبيان (${formatNum(count, "ar")})`,
+		balaghaSectionTitle: "التحليل البلاغي والتصوير البياني",
 		nahwTabTitle: "النحو وشجرة الإعراب",
 		irabViewsAria: "عرض الإعراب",
 		irabDiagram: "المشجّر",
@@ -345,8 +373,16 @@ export const ar: Translations = {
 			mutashabih: "المتشابه اللفظي",
 			"word-translation": "ترجمة الكلمات",
 			dictionary: "المعاجم",
+			balagha: "البلاغة والبيان",
 		},
 		items: {
+			"burhan-balagha": {
+				title: "مدونة برهان ومجاز القرآن (نور البيان)",
+				attribution: "مبادرة نور البيان (برهان، أمثال، QuranMetaphor)",
+				description:
+					"١٤٠٢ تحليل بلاغي للتشبيهات والاستعارات مع القرائن والأركان و٤٠٧٨ موضع استعارة تصورية عبر ١١١ سورة.",
+				license: "MIT / CC BY 4.0",
+			},
 			"khatib-irab": {
 				title: "المعجم المفصل في الإعراب (الخطيب)",
 				attribution:

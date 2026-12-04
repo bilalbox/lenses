@@ -1,8 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
 	isQuizLens,
+	loadBalaghaQuizEnabled,
 	loadQuizProgress,
 	loadUsulQuizEnabled,
+	saveBalaghaQuizEnabled,
 	saveQuizProgress,
 	saveUsulQuizEnabled,
 } from "../../src/lib/quizPrefs";
@@ -117,5 +119,15 @@ describe("quizPrefs", () => {
 
 		saveUsulQuizEnabled(false);
 		expect(loadUsulQuizEnabled()).toBe(false);
+	});
+
+	it("defaults balagha quiz toggle to false and persists changes", () => {
+		expect(loadBalaghaQuizEnabled()).toBe(false);
+
+		saveBalaghaQuizEnabled(true);
+		expect(loadBalaghaQuizEnabled()).toBe(true);
+
+		saveBalaghaQuizEnabled(false);
+		expect(loadBalaghaQuizEnabled()).toBe(false);
 	});
 });

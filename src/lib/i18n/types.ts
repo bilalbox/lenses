@@ -117,6 +117,27 @@ export interface Translations {
 			revealHeading: (wordAr: string) => string;
 			rootInExamples: (root: string) => string;
 		};
+		balagha: {
+			modeAll: string;
+			modeQarinah: string;
+			modePillars: string;
+			spotQarinahPrompt: string;
+			spotQarinahHint: string;
+			metaphorTypePrompt: string;
+			domainPrompt: string;
+			mapSubjectPrompt: string;
+			mapImagePrompt: string;
+			mapGroundPrompt: string;
+			mapTypePrompt: string;
+			stepQarinahCrumb: string;
+			stepTypeCrumb: string;
+			stepDomainCrumb: string;
+			stepSubjectCrumb: string;
+			stepImageCrumb: string;
+			stepGroundCrumb: string;
+			reviewTitle: string;
+			submitButton: string;
+		};
 	};
 	settings: {
 		title: string;
@@ -136,10 +157,13 @@ export interface Translations {
 			qiraat: string;
 			wujuh: string;
 			khatib: string;
+			balagha: string;
 		};
 		quizSection: string;
 		usulQuizLabel: string;
 		usulQuizHint: string;
+		balaghaQuizLabel: string;
+		balaghaQuizHint: string;
 		sourcesLink: string;
 		sourcesDescription: string;
 		installApp: string;
@@ -170,6 +194,8 @@ export interface Translations {
 		asbabSectionTitle: string;
 		usulBadge: (count: number) => string;
 		usulSectionTitle: string;
+		balaghaBadge: (count: number) => string;
+		balaghaSectionTitle: string;
 		nahwTabTitle: string;
 		treebankNoorBayan: string;
 		irabViewsAria: string;

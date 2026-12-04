@@ -114,7 +114,7 @@ describe("quizSession: seeding and questions", () => {
 	it("seeds one random question per lens", () => {
 		const state = run({
 			type: "seed",
-			random: { irab: 0.99, sarf: 0, mutashabih: 0.5, usul: 0 },
+			random: { irab: 0.99, sarf: 0, mutashabih: 0.5, usul: 0, balagha: 0 },
 		});
 		expect(state.seeded).toBe(true);
 		expect(state.indices).toEqual({
@@ -122,6 +122,7 @@ describe("quizSession: seeding and questions", () => {
 			sarf: 0,
 			mutashabih: 0,
 			usul: 0,
+			balagha: 0,
 		});
 		expect(activeQuestion(state, pools)?.id).toBe("c");
 	});

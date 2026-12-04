@@ -32,6 +32,7 @@ export interface LensProps<Q> {
 	onOpenInReader: (sura: number, verse: number, word?: number) => void;
 	onOpenSettings?: () => void;
 	usulEnabled: boolean;
+	balaghaEnabled: boolean;
 	/** The target word's button, scrolled into view on each question. */
 	targetBtnRef: RefObject<HTMLButtonElement | null>;
 	/** The ayah box, scrolled to the top on each question. */
@@ -88,6 +89,7 @@ export function QuizFrame({
 				filled={filled}
 				total={total}
 				usulEnabled={props.usulEnabled}
+				balaghaEnabled={props.balaghaEnabled}
 				onSelectLens={props.onSelectLens}
 				onOpenSettings={props.onOpenSettings}
 			/>
@@ -96,6 +98,7 @@ export function QuizFrame({
 				<QuizLensSwitcher
 					lens={lens}
 					usulEnabled={props.usulEnabled}
+					balaghaEnabled={props.balaghaEnabled}
 					onSelect={props.onSelectLens}
 				/>
 

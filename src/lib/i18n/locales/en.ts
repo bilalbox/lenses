@@ -110,6 +110,31 @@ export const en: Translations = {
 			revealHeading: (wordAr: string) => `Classical Ṣarf for ${wordAr}`,
 			rootInExamples: (root: string) => `Root (${root}) in Examples ↗`,
 		},
+		balagha: {
+			modeAll: "All",
+			modeQarinah: "Spot the Qarīnah",
+			modePillars: "Map the Pillars",
+			spotQarinahPrompt:
+				"Tap the word(s) in the verse that serve as the qarīnah (contextual clue preventing literal reading):",
+			spotQarinahHint: "Highlighted in gold is the figurative expression.",
+			metaphorTypePrompt:
+				"What is the rhetorical classification of this metaphor?",
+			domainPrompt:
+				"Which conceptual mapping (Source → Target) does this express?",
+			mapSubjectPrompt: "Identify the Tenor / Subject (المشبّه / المستعار له):",
+			mapImagePrompt:
+				"Identify the Vehicle / Image (المشبّه به / المستعار منه):",
+			mapGroundPrompt: "Identify the Ground / Relation (وجه الشبه / العلاقة):",
+			mapTypePrompt: "What is the classical rhetorical classification?",
+			stepQarinahCrumb: "Qarīnah",
+			stepTypeCrumb: "Type",
+			stepDomainCrumb: "Domain",
+			stepSubjectCrumb: "Subject",
+			stepImageCrumb: "Image",
+			stepGroundCrumb: "Ground",
+			reviewTitle: "Rhetorical analysis review",
+			submitButton: "Check analysis",
+		},
 	},
 	settings: {
 		title: "Settings",
@@ -130,11 +155,15 @@ export const en: Translations = {
 			qiraat: "Ten readings (qirāʾāt) in the word sheet",
 			wujuh: "Qurʾānic senses (al-Dāmaghānī) in the word sheet",
 			khatib: "Grammar & parse reference (al-Khaṭīb)",
+			balagha: "Rhetoric & figurative language (Balāghah)",
 		},
 		quizSection: "Quiz (Experimental)",
 		usulQuizLabel: "Usūl al-Fiqh quiz (دلالات الألفاظ)",
 		usulQuizHint:
 			"Preview the early-stage legal semantics quiz in the quiz switcher.",
+		balaghaQuizLabel: "Balāghah quiz (البلاغة والتصوير البياني)",
+		balaghaQuizHint:
+			"Show the figurative language and metaphor quiz in the quiz switcher.",
 		sourcesLink: "Data Sources",
 		sourcesDescription: "Explore corpus data sources and licenses.",
 		installApp: "Install App",
@@ -168,6 +197,8 @@ export const en: Translations = {
 		usulBadge: (count: number) =>
 			`Usul & Legal Semantics (${formatNum(count, "en")})`,
 		usulSectionTitle: "Usul al-Fiqh & Legal Semantics",
+		balaghaBadge: (count: number) => `Balāghah (${formatNum(count, "en")})`,
+		balaghaSectionTitle: "Balāghah & Figurative Language",
 		nahwTabTitle: "Nahw & Syntax Tree",
 		irabViewsAria: "Iʿrāb views",
 		irabDiagram: "Diagram",
@@ -341,6 +372,7 @@ export const en: Translations = {
 			mutashabih: "Verbal Similarities",
 			"word-translation": "Word-by-word Translation",
 			dictionary: "Dictionary",
+			balagha: "Rhetoric (Balāghah)",
 		},
 		items: {},
 	},

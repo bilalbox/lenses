@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import type { VerseBalagha } from "./balaghaTypes";
 import type { Locale } from "./i18n/types";
 import { useLayer, useVerseLayer } from "./layers";
 import type { ReaderPrefs } from "./readerPrefs";
@@ -12,7 +13,7 @@ import type {
 import type { UsuliShahid } from "./usulTypes";
 
 /** Reader layers shown as collapsible drawers under the ayah. */
-export type DrawerKey = "irab" | "mutashabih" | "asbab" | "usul";
+export type DrawerKey = "irab" | "mutashabih" | "asbab" | "usul" | "balagha";
 export type Drawers = Record<DrawerKey, boolean>;
 
 /**
@@ -25,6 +26,7 @@ export function drawersForTab(tab?: string): Drawers {
 		mutashabih: tab === "mutashabih",
 		asbab: tab === "asbab",
 		usul: tab === "usul",
+		balagha: tab === "balagha",
 	};
 }
 
@@ -46,6 +48,11 @@ export interface ReaderLayers {
 		loading: boolean;
 		shawahid: UsuliShahid[];
 		allShawahid: UsuliShahid[];
+	};
+	balagha: {
+		enabled: boolean;
+		loading: boolean;
+		data: VerseBalagha | null;
 	};
 	drawers: Drawers;
 	setDrawer: (key: DrawerKey, open: boolean) => void;
@@ -131,6 +138,9 @@ export function useReaderLayers(
 		enabled: prefs.mutashabih,
 	});
 	const usul = useLayer("usul", sura, { enabled: sura === 2 });
+	const balagha = useVerseLayer("balagha", sura, verse.v, {
+		enabled: prefs.balagha,
+	});
 	const usulShawahid = useMemo(() => {
 		if (sura !== 2 || !usul.data?.shawahid) return NO_SHAWAHID;
 		return usul.data.shawahid.filter((s) => s.ayahNumber === verse.v);
@@ -159,6 +169,11 @@ export function useReaderLayers(
 			shawahid: usulShawahid,
 			allShawahid:
 				sura === 2 && usul.data?.shawahid ? usul.data.shawahid : NO_SHAWAHID,
+		},
+		balagha: {
+			enabled: prefs.balagha,
+			loading: balagha.loading,
+			data: balagha.data ?? null,
 		},
 		drawers,
 		setDrawer,

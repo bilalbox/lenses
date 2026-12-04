@@ -16,10 +16,21 @@ import {
 	GearIcon,
 } from "./Icons";
 
-export const LENS_ORDER: QuizLens[] = ["irab", "sarf", "mutashabih", "usul"];
+export const LENS_ORDER: QuizLens[] = [
+	"irab",
+	"sarf",
+	"mutashabih",
+	"balagha",
+	"usul",
+];
 
-function visibleLenses(usulEnabled: boolean): QuizLens[] {
-	return usulEnabled ? LENS_ORDER : LENS_ORDER.filter((l) => l !== "usul");
+function visibleLenses(
+	usulEnabled: boolean,
+	balaghaEnabled: boolean,
+): QuizLens[] {
+	return LENS_ORDER.filter(
+		(l) => (l !== "usul" || usulEnabled) && (l !== "balagha" || balaghaEnabled),
+	);
 }
 
 function isPointerOutsideDialog(
@@ -39,12 +50,14 @@ function QuizLensSheet({
 	open,
 	lens,
 	usulEnabled = false,
+	balaghaEnabled = false,
 	onSelect,
 	onClose,
 }: {
 	open: boolean;
 	lens: QuizLens;
 	usulEnabled?: boolean;
+	balaghaEnabled?: boolean;
 	onSelect: (lens: QuizLens) => void;
 	onClose: () => void;
 }) {
@@ -128,7 +141,7 @@ function QuizLensSheet({
 				</button>
 			</header>
 			<div className="quiz-lens-sheet-list">
-				{visibleLenses(usulEnabled).map((l) => {
+				{visibleLenses(usulEnabled, balaghaEnabled).map((l) => {
 					const info = getLensLabel(l, locale);
 					const active = lens === l;
 					return (
@@ -174,6 +187,7 @@ export function QuizAppBar({
 	filled,
 	total,
 	usulEnabled = false,
+	balaghaEnabled = false,
 	onSelectLens,
 	onOpenSettings,
 }: {
@@ -181,6 +195,7 @@ export function QuizAppBar({
 	filled: number;
 	total: number;
 	usulEnabled?: boolean;
+	balaghaEnabled?: boolean;
 	onSelectLens: (lens: QuizLens) => void;
 	onOpenSettings?: () => void;
 }) {
@@ -233,6 +248,7 @@ export function QuizAppBar({
 				open={sheetOpen}
 				lens={lens}
 				usulEnabled={usulEnabled}
+				balaghaEnabled={balaghaEnabled}
 				onSelect={onSelectLens}
 				onClose={() => setSheetOpen(false)}
 			/>
@@ -243,10 +259,12 @@ export function QuizAppBar({
 export function QuizLensSwitcher({
 	lens,
 	usulEnabled = false,
+	balaghaEnabled = false,
 	onSelect,
 }: {
 	lens: QuizLens;
 	usulEnabled?: boolean;
+	balaghaEnabled?: boolean;
 	onSelect: (lens: QuizLens) => void;
 }) {
 	const { locale, t } = useI18n();
@@ -256,7 +274,7 @@ export function QuizLensSwitcher({
 			role="tablist"
 			aria-label={t.quiz.lensesAria}
 		>
-			{visibleLenses(usulEnabled).map((l) => {
+			{visibleLenses(usulEnabled, balaghaEnabled).map((l) => {
 				const info = getLensLabel(l, locale);
 				const active = lens === l;
 				return (

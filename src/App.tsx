@@ -26,7 +26,9 @@ import {
 import { adjacentVerse } from "./lib/manifest";
 import {
 	isQuizLens,
+	loadBalaghaQuizEnabled,
 	loadUsulQuizEnabled,
+	saveBalaghaQuizEnabled,
 	saveUsulQuizEnabled,
 } from "./lib/quizPrefs";
 import {
@@ -109,6 +111,9 @@ export function App() {
 	);
 	const [usulQuizEnabled, setUsulQuizEnabled] = useState<boolean>(() =>
 		loadUsulQuizEnabled(),
+	);
+	const [balaghaQuizEnabled, setBalaghaQuizEnabled] = useState<boolean>(() =>
+		loadBalaghaQuizEnabled(),
 	);
 	const [searchOpen, setSearchOpen] = useState(false);
 	const [settingsOpen, setSettingsOpen] = useState(false);
@@ -231,6 +236,11 @@ export function App() {
 		setUsulQuizEnabled(next);
 	};
 
+	const toggleBalaghaQuiz = (next: boolean) => {
+		saveBalaghaQuizEnabled(next);
+		setBalaghaQuizEnabled(next);
+	};
+
 	const openSearch = (next: Partial<ExampleQuery> = {}) => {
 		setSearchOpen(false);
 		navigateHash(examplesPath(next));
@@ -324,6 +334,7 @@ export function App() {
 							route={route}
 							readerPrefs={readerPrefs}
 							usulQuizEnabled={usulQuizEnabled}
+							balaghaQuizEnabled={balaghaQuizEnabled}
 							openSearch={openSearch}
 							replacePath={replacePath}
 							onOpenSettings={() => setSettingsOpen(true)}
@@ -388,6 +399,8 @@ export function App() {
 				onToggleReaderPref={toggleReaderPref}
 				usulQuizEnabled={usulQuizEnabled}
 				onToggleUsulQuiz={toggleUsulQuiz}
+				balaghaQuizEnabled={balaghaQuizEnabled}
+				onToggleBalaghaQuiz={toggleBalaghaQuiz}
 				library={library}
 				canInstall={Boolean(install)}
 				onInstall={() => {

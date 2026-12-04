@@ -3,6 +3,7 @@
  * the active question to its lens view.
  */
 import { useCallback, useEffect, useReducer, useRef } from "react";
+import type { BalaghaQuestion } from "../lib/balaghaQuiz";
 import type { MutashabihQuestion } from "../lib/mutashabihQuiz";
 import type { QuizQuestion, SarfQuestion, UsulQuestion } from "../lib/quizBank";
 import type { QuizLens } from "../lib/quizCatalog";
@@ -15,6 +16,7 @@ import {
 	reduceQuizSession,
 } from "../lib/quizSession";
 import type { ExampleQuery, Manifest } from "../lib/types";
+import { BalaghaLens } from "./quiz/BalaghaLens";
 import { IrabLens } from "./quiz/IrabLens";
 import { MutashabihLens } from "./quiz/MutashabihLens";
 import type { LensProps } from "./quiz/QuizFrame";
@@ -22,10 +24,21 @@ import { SarfLens } from "./quiz/SarfLens";
 import { UsulLens } from "./quiz/UsulLens";
 import { useQuizPools } from "./quiz/useQuizPools";
 
+function isLensEnabled(
+	lens: QuizLens,
+	usulEnabled: boolean,
+	balaghaEnabled: boolean,
+): boolean {
+	return (
+		(lens !== "usul" || usulEnabled) && (lens !== "balagha" || balaghaEnabled)
+	);
+}
+
 export function QuizScreen({
 	manifest,
 	initialLens,
 	usulQuizEnabled = false,
+	balaghaQuizEnabled = false,
 	onLensChange,
 	onOpenInReader,
 	onOpenSearch,
@@ -34,12 +47,17 @@ export function QuizScreen({
 	manifest: Manifest;
 	initialLens?: QuizLens;
 	usulQuizEnabled?: boolean;
+	balaghaQuizEnabled?: boolean;
 	onLensChange?: (lens: QuizLens) => void;
 	onOpenInReader: (sura: number, verse: number, word?: number) => void;
 	onOpenSearch?: (seed: Partial<ExampleQuery>) => void;
 	onOpenSettings?: () => void;
 }) {
-	const { pools: quizPools, loading } = useQuizPools(manifest, usulQuizEnabled);
+	const { pools: quizPools, loading } = useQuizPools(
+		manifest,
+		usulQuizEnabled,
+		balaghaQuizEnabled,
+	);
 	// The reducer reads the pools of the latest render.
 	const pools = useRef(quizPools);
 	pools.current = quizPools;
@@ -50,8 +68,13 @@ export function QuizScreen({
 		(initLens) => {
 			const saved = loadQuizProgress();
 			const requested = initLens ?? saved.lens;
-			const startLens =
-				requested === "usul" && !usulQuizEnabled ? "irab" : requested;
+			const startLens = isLensEnabled(
+				requested,
+				usulQuizEnabled,
+				balaghaQuizEnabled,
+			)
+				? requested
+				: "irab";
 			return initQuizSession(startLens, {
 				streak: saved.streak,
 				score: saved.score,
@@ -76,19 +99,30 @@ export function QuizScreen({
 	}, [session.lens, session.streak, session.score]);
 
 	useEffect(() => {
-		if (!usulQuizEnabled) {
-			if (session.lens === "usul") {
-				dispatch({ type: "selectLens", lens: "irab" });
-			}
-			if (initialLens === "usul") {
-				onLensChange?.("irab");
-			}
+		if (!isLensEnabled(session.lens, usulQuizEnabled, balaghaQuizEnabled)) {
+			dispatch({ type: "selectLens", lens: "irab" });
+		}
+		if (
+			initialLens &&
+			!isLensEnabled(initialLens, usulQuizEnabled, balaghaQuizEnabled)
+		) {
+			onLensChange?.("irab");
 			return;
 		}
-		if (initialLens && initialLens !== session.lens) {
+		if (
+			initialLens &&
+			initialLens !== session.lens &&
+			isLensEnabled(initialLens, usulQuizEnabled, balaghaQuizEnabled)
+		) {
 			dispatch({ type: "selectLens", lens: initialLens });
 		}
-	}, [initialLens, onLensChange, session.lens, usulQuizEnabled]);
+	}, [
+		balaghaQuizEnabled,
+		initialLens,
+		onLensChange,
+		session.lens,
+		usulQuizEnabled,
+	]);
 	const targetBtnRef = useRef<HTMLButtonElement | null>(null);
 	const ayahBoxRef = useRef<HTMLDivElement | null>(null);
 	const { irab: irabPool, sarf: sarfPool } = quizPools;
@@ -105,6 +139,7 @@ export function QuizScreen({
 					sarf: Math.random(),
 					mutashabih: Math.random(),
 					usul: Math.random(),
+					balagha: Math.random(),
 				},
 			});
 		});
@@ -168,9 +203,18 @@ export function QuizScreen({
 		onOpenInReader,
 		onOpenSettings,
 		usulEnabled: usulQuizEnabled,
+		balaghaEnabled: balaghaQuizEnabled,
 		targetBtnRef,
 		ayahBoxRef,
 	};
+	if (lens === "balagha")
+		return (
+			<BalaghaLens
+				{...shared}
+				question={question as BalaghaQuestion}
+				pool={quizPools.balagha ?? []}
+			/>
+		);
 	if (lens === "usul")
 		return <UsulLens {...shared} question={question as UsulQuestion} />;
 	if (lens === "mutashabih")

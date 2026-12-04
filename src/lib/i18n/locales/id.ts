@@ -111,6 +111,32 @@ export const id: Translations = {
 			revealHeading: (wordAr: string) => `Sharaf Klasik untuk ${wordAr}`,
 			rootInExamples: (root: string) => `Akar kata (${root}) di Contoh ↗`,
 		},
+		balagha: {
+			modeAll: "Semua",
+			modeQarinah: "Temukan Qarīnah",
+			modePillars: "Petakan Rukun",
+			spotQarinahPrompt:
+				"Ketuk kata dalam ayat yang menjadi qarīnah (petunjuk konteks yang mencegah makna hakiki):",
+			spotQarinahHint: "Kata yang disorot emas adalah ungkapan majazi.",
+			metaphorTypePrompt: "Apa klasifikasi balaghah dari metafora ini?",
+			domainPrompt:
+				"Pemetaan konseptual (Sumber → Target) mana yang digambarkan?",
+			mapSubjectPrompt:
+				"Identifikasi Subjek / Musyabbah (المشبّه / المستعار له):",
+			mapImagePrompt:
+				"Identifikasi Citra / Musyabbah bihi (المشبّه به / المستعار منه):",
+			mapGroundPrompt:
+				"Identifikasi Titik Temu / Relasi (وجه الشبه / العلاقة):",
+			mapTypePrompt: "Apa klasifikasi retorika klasiknya?",
+			stepQarinahCrumb: "Qarīnah",
+			stepTypeCrumb: "Jenis",
+			stepDomainCrumb: "Ranah",
+			stepSubjectCrumb: "Musyabbah",
+			stepImageCrumb: "Musyabbah bihi",
+			stepGroundCrumb: "Wajh",
+			reviewTitle: "Ulasan analisis balaghah",
+			submitButton: "Periksa jawaban",
+		},
 	},
 	settings: {
 		title: "Pengaturan",
@@ -131,10 +157,13 @@ export const id: Translations = {
 			qiraat: "Sepuluh qira'at di lembar kata",
 			wujuh: "Ragam makna ad-Damaghani di lembar kata",
 			khatib: "Referensi tata bahasa & iʿrāb (al-Khatib)",
+			balagha: "Balaghah & bahasa figuratif (Burhan)",
 		},
 		quizSection: "Kuis (Eksperimental)",
 		usulQuizLabel: "Kuis Ushul Fikih (دلالات الألفاظ)",
 		usulQuizHint: "Tampilkan kuis semantik hukum tahap awal di pemilih kuis.",
+		balaghaQuizLabel: "Kuis Balaghah (البلاغة والتصوير البياني)",
+		balaghaQuizHint: "Tampilkan kuis majas dan perumpamaan di pemilih kuis.",
 		sourcesLink: "Sumber Data",
 		sourcesDescription: "Jelajahi sumber data korpus dan lisensi",
 		installApp: "Pasang Aplikasi",
@@ -166,6 +195,8 @@ export const id: Translations = {
 		asbabSectionTitle: "Asbabun Nuzul (Sebab Turunnya Ayat)",
 		usulBadge: (count: number) => `Dalil Ushul (${formatNum(count, "id")})`,
 		usulSectionTitle: "Ushul Fikih & Dalalat al-Alfaz",
+		balaghaBadge: (count: number) => `Balaghah (${formatNum(count, "id")})`,
+		balaghaSectionTitle: "Balaghah & Bahasa Figuratif",
 		nahwTabTitle: "Nahwu & Pohon Sintaksis",
 		irabViewsAria: "Tampilan i'rab",
 		irabDiagram: "Diagram",
@@ -338,8 +369,16 @@ export const id: Translations = {
 			mutashabih: "Kesamaan Verbal",
 			"word-translation": "Terjemahan Per Kata",
 			dictionary: "Kamus",
+			balagha: "Balaghah & Retorika",
 		},
 		items: {
+			"burhan-balagha": {
+				title: "Korpus Burhan & QuranMetaphor (NoorBayan)",
+				attribution: "Inisiatif NoorBayan (Burhan, Amthal, QuranMetaphor)",
+				description:
+					"1.402 analisis balaghah (tasybih dan isti'arah) beserta qarinah, rukun, dan 4.078 contoh metafora konseptual di 111 surah.",
+				license: "MIT / CC BY 4.0",
+			},
 			"khatib-irab": {
 				title: "Al-Mu'jam al-Mufassal fi al-I'rab (al-Khatib)",
 				attribution:

@@ -38,6 +38,7 @@ describe("readerPrefs", () => {
 		expect(DEFAULT_READER_PREFS.qiraat).toBe(false);
 		expect(DEFAULT_READER_PREFS.wujuh).toBe(false);
 		expect(DEFAULT_READER_PREFS.khatib).toBe(false);
+		expect(DEFAULT_READER_PREFS.balagha).toBe(false);
 	});
 
 	it("persists and reloads toggles, filling missing keys from defaults", () => {
@@ -77,7 +78,6 @@ describe("readerPrefs", () => {
 			JSON.stringify({
 				meaning: true,
 				asbab: true,
-				balagha: true,
 				rhetoricStudio: true,
 				munasabat: true,
 			}),

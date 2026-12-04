@@ -3,6 +3,7 @@
  * the compact file they are stored in (`quizBank.json`, built ahead of time by
  * `pnpm data:quiz`), and hydration of that file against the loaded surahs.
  */
+import type { BalaghaQuestion } from "./balaghaQuiz";
 import type { MutashabihQuestion } from "./mutashabihQuiz";
 import {
 	type QuizCase,
@@ -87,10 +88,11 @@ export interface QuizPools {
 	sarf: SarfQuestion[];
 	mutashabih: MutashabihQuestion[];
 	usul?: UsulQuestion[];
+	balagha?: BalaghaQuestion[];
 }
 
-/** The pools built from surah morphology and treebanks; mutashabih and usul come from their own banks. */
-export type GrammarPools = Omit<QuizPools, "mutashabih" | "usul">;
+/** The pools built from surah morphology and treebanks; mutashabih, usul, and balagha come from their own banks. */
+export type GrammarPools = Omit<QuizPools, "mutashabih" | "usul" | "balagha">;
 
 const HARAKAT_RE = /[ً-ْٰـۡۥۦ]/g;
 

@@ -1672,6 +1672,25 @@
       "description": "Alphabetical reference dictionary of Arabic grammatical particles, functional words, and syntactic rules with model parsing and Quranic citations, plus model parsing of Surah al-Fatihah and Surah al-Baqarah (1-25).",
       "license": "Public educational use; digitized via thahabi.org (book 20680)",
       "url": "https://thahabi.org/book/20680"
+    },
+    {
+      "id": "burhan-balagha",
+      "title": "Burhan & QuranMetaphor (NoorBayan)",
+      "kind": "balagha",
+      "attribution": "NoorBayan Initiative (Burhan, Amthal, QuranMetaphor)",
+      "description": "1402 rhetorical analyses (similes & metaphors), 4078 conceptual metaphor instances, and Qarina spans across 2814 verses in 111 surahs.",
+      "license": "MIT / CC BY 4.0",
+      "url": "https://github.com/NoorBayan/Burhan"
     }
-  ]
+  ],
+  "coverage": {
+    "balagha": {
+      "verses": 2814,
+      "surahs": 111,
+      "figures": 1402,
+      "concepts": 4078,
+      "quizSpotQarinah": 240,
+      "quizMapPillars": 240
+    }
+  }
 }

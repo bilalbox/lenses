@@ -22,6 +22,8 @@ interface Props {
 	onToggleReaderPref: (key: ReaderLayerKey, next: boolean) => void;
 	usulQuizEnabled: boolean;
 	onToggleUsulQuiz: (next: boolean) => void;
+	balaghaQuizEnabled: boolean;
+	onToggleBalaghaQuiz: (next: boolean) => void;
 	/** Background offline download; null until it starts (or with Data Saver on). */
 	library: LibraryProgress | null;
 	canInstall: boolean;
@@ -37,6 +39,8 @@ export function SettingsModal({
 	onToggleReaderPref,
 	usulQuizEnabled,
 	onToggleUsulQuiz,
+	balaghaQuizEnabled,
+	onToggleBalaghaQuiz,
 	library,
 	canInstall,
 	onInstall,
@@ -171,6 +175,24 @@ export function SettingsModal({
 				<section className="settings-section">
 					<h3>{t.settings.quizSection}</h3>
 					<div className="settings-switch-stack">
+						<button
+							type="button"
+							role="switch"
+							aria-checked={balaghaQuizEnabled}
+							className="settings-switch-card"
+							onClick={() => onToggleBalaghaQuiz(!balaghaQuizEnabled)}
+						>
+							<span className="settings-switch-content">
+								<strong>{t.settings.balaghaQuizLabel}</strong>
+								<small>{t.settings.balaghaQuizHint}</small>
+							</span>
+							<span
+								className={`settings-switch${balaghaQuizEnabled ? " is-on" : ""}`}
+								aria-hidden="true"
+							>
+								<span className="settings-switch-thumb" />
+							</span>
+						</button>
 						<button
 							type="button"
 							role="switch"

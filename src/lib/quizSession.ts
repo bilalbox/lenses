@@ -1,3 +1,8 @@
+import {
+	type BalaghaQuestion,
+	spotDomainAnswer,
+	spotMetaphorTypeAnswer,
+} from "./balaghaQuiz";
 import type { QuizPools, UsulQuestion } from "./quizBank";
 import {
 	isPhraseRole,
@@ -36,11 +41,21 @@ export interface UsulDraft {
 	ruling: string | null;
 }
 
+export interface BalaghaDraft {
+	qarinahWord: number | null;
+	subject: string | null;
+	image: string | null;
+	ground: string | null;
+	metType: string | null;
+	domainPair: string | null;
+}
+
 export interface Drafts {
 	irab: IrabDraft;
 	sarf: SarfDraft;
 	mutashabih: MutashabihDraft;
 	usul: UsulDraft;
+	balagha: BalaghaDraft;
 }
 
 type Questions = { [L in QuizLens]: NonNullable<QuizPools[L]>[number] };
@@ -97,7 +112,7 @@ interface LensSpec<L extends QuizLens> {
 	/** Drops answers an edit has made impossible, so a later step is asked again. */
 	normalize?: (draft: Drafts[L]) => Drafts[L];
 	/** The fields this draft must fill before a submit; every field when absent. */
-	required?: (draft: Drafts[L]) => DraftField<L>[];
+	required?: (draft: Drafts[L], question?: Questions[L]) => DraftField<L>[];
 }
 
 /** A jārr-majrūr phrase is answered by its role and mutaʿallaq alone. */
@@ -169,6 +184,52 @@ const LENSES: { [L in QuizLens]: LensSpec<L> } = {
 			ruling: (q as UsulQuestion).shahid.derivedFiqhRulingAr,
 		}),
 	},
+	balagha: {
+		fields: [
+			"qarinahWord",
+			"subject",
+			"image",
+			"ground",
+			"metType",
+			"domainPair",
+		],
+		empty: () => ({
+			qarinahWord: null,
+			subject: null,
+			image: null,
+			ground: null,
+			metType: null,
+			domainPair: null,
+		}),
+		answer: (q) => {
+			const bq = q as BalaghaQuestion;
+			if (bq.item.mode === "spot_qarinah") {
+				return {
+					qarinahWord: bq.item.qarinaWords[0] ?? null,
+					subject: null,
+					image: null,
+					ground: null,
+					metType: spotMetaphorTypeAnswer(bq.item),
+					domainPair: spotDomainAnswer(bq.item),
+				};
+			}
+			return {
+				qarinahWord: null,
+				subject: bq.item.pillars.subject,
+				image: bq.item.pillars.image,
+				ground: bq.item.pillars.ground,
+				metType: bq.item.mainType,
+				domainPair: null,
+			};
+		},
+		required: (_draft, q) => {
+			const bq = q as BalaghaQuestion | undefined;
+			if (bq?.item.mode === "spot_qarinah") {
+				return ["qarinahWord", "metType", "domainPair"];
+			}
+			return ["subject", "image", "ground", "metType"];
+		},
+	},
 };
 
 function emptyDrafts(): Drafts {
@@ -177,6 +238,7 @@ function emptyDrafts(): Drafts {
 		sarf: LENSES.sarf.empty(),
 		mutashabih: LENSES.mutashabih.empty(),
 		usul: LENSES.usul.empty(),
+		balagha: LENSES.balagha.empty(),
 	};
 }
 
@@ -185,6 +247,7 @@ const MAX_STEP: Record<QuizLens, WizardStep> = {
 	sarf: 5,
 	mutashabih: 3,
 	usul: 5,
+	balagha: 5,
 };
 
 /** Last wizard step: the check step. */
@@ -198,7 +261,7 @@ export function initQuizSession(
 ): QuizSessionState {
 	return {
 		lens: initialLens,
-		indices: { irab: 0, sarf: 0, mutashabih: 0, usul: 0 },
+		indices: { irab: 0, sarf: 0, mutashabih: 0, usul: 0, balagha: 0 },
 		seeded: false,
 		drafts: emptyDrafts(),
 		step: 1,
@@ -226,20 +289,26 @@ function draftOf(state: QuizSessionState): Record<string, unknown> {
 }
 
 /** The fields the current draft must fill, which for iʿrāb follow the role picked. */
-function requiredFields(state: QuizSessionState): string[] {
+function requiredFields(
+	state: QuizSessionState,
+	question?: Questions[QuizLens],
+): string[] {
 	const spec = LENSES[state.lens] as LensSpec<QuizLens>;
 	return spec.required
-		? spec.required(state.drafts[state.lens] as never)
+		? spec.required(state.drafts[state.lens] as never, question as never)
 		: spec.fields;
 }
 
 /** Fields answered so far, plus the always-filled first step, out of the wizard's steps. */
-export function progress(state: QuizSessionState): {
+export function progress(
+	state: QuizSessionState,
+	question?: Questions[QuizLens],
+): {
 	filled: number;
 	total: number;
 } {
 	const draft = draftOf(state);
-	const fields = requiredFields(state);
+	const fields = requiredFields(state, question);
 	return {
 		filled: 1 + fields.filter((f) => draft[f] !== null).length,
 		total: fields.length + 1,
@@ -346,6 +415,7 @@ export function reduceQuizSession(
 						event.random.mutashabih,
 					),
 					usul: pickSeedIndex(pools, "usul", event.random.usul),
+					balagha: pickSeedIndex(pools, "balagha", event.random.balagha),
 				},
 			};
 		}
@@ -396,7 +466,7 @@ export function reduceQuizSession(
 			const question = activeQuestion(state, pools);
 			if (!question) return state;
 			const draft = draftOf(state);
-			const missing = requiredFields(state).filter(
+			const missing = requiredFields(state, question).filter(
 				(f) => draft[f] === null,
 			) as DraftField[];
 			if (missing.length > 0) return { ...state, missing, verdict: null };

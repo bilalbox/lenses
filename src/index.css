@@ -6410,3 +6410,181 @@ a.wujuh-cite:focus-visible {
 	min-width: 44px;
 	min-height: 44px;
 }
+
+/* Balaghah verse drawer & quiz styles */
+.balagha-section {
+	display: flex;
+	flex-direction: column;
+	gap: 0.85rem;
+}
+
+.balagha-card {
+	border: 1px solid var(--line);
+	border-radius: 12px;
+	padding: 0.85rem;
+	background: var(--paper);
+	display: flex;
+	flex-direction: column;
+	gap: 0.65rem;
+}
+
+.balagha-card-header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.5rem;
+	flex-wrap: wrap;
+}
+
+.balagha-badges {
+	display: flex;
+	align-items: center;
+	gap: 0.45rem;
+	flex-wrap: wrap;
+}
+
+.balagha-kind-badge,
+.balagha-type-badge,
+.balagha-effort-badge,
+.balagha-domain-chip,
+.balagha-func-chip,
+.balagha-concept-tag,
+.balagha-quiz-mode-pill {
+	font-size: 0.78rem;
+	padding: 0.18rem 0.55rem;
+	border-radius: 999px;
+	border: 1px solid var(--line);
+	background: var(--bg);
+}
+
+.balagha-kind-badge.is-simile {
+	color: var(--teal);
+	background: var(--teal-soft);
+	border-color: transparent;
+	font-weight: 600;
+}
+
+.balagha-kind-badge.is-metaphor {
+	color: var(--gold, #9a6b16);
+	background: rgba(180, 130, 30, 0.12);
+	border-color: transparent;
+	font-weight: 600;
+}
+
+.balagha-segment-row,
+.balagha-qarina-row {
+	display: flex;
+	align-items: center;
+	gap: 0.45rem;
+	flex-wrap: wrap;
+}
+
+.balagha-segment-btn,
+.balagha-qarina-btn {
+	border: 1px solid var(--line);
+	border-radius: 10px;
+	padding: 0.3rem 0.65rem;
+	background: var(--bg);
+	color: var(--ink);
+	font-family: var(--arabic-font, inherit);
+	font-size: 1rem;
+	cursor: pointer;
+	display: inline-flex;
+	align-items: center;
+	gap: 0.4rem;
+}
+
+.balagha-segment-btn:hover,
+.balagha-qarina-btn:hover {
+	border-color: var(--teal);
+	background: var(--teal-soft);
+}
+
+.balagha-qarina-label {
+	font-size: 0.85rem;
+	color: var(--muted);
+	font-weight: 600;
+}
+
+.balagha-pillars-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+	gap: 0.5rem;
+}
+
+.balagha-pillar {
+	border: 1px solid var(--line);
+	border-radius: 8px;
+	padding: 0.5rem 0.65rem;
+	display: flex;
+	flex-direction: column;
+	gap: 0.2rem;
+}
+
+.balagha-pillar-label {
+	font-size: 0.78rem;
+	color: var(--teal);
+	font-weight: 600;
+}
+
+.balagha-pillar-value {
+	font-size: 0.92rem;
+	line-height: 1.45;
+}
+
+.balagha-meta-chips,
+.balagha-concept-tags {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.4rem;
+}
+
+.balagha-more summary {
+	cursor: pointer;
+	font-size: 0.86rem;
+	color: var(--teal);
+	font-weight: 600;
+}
+
+.balagha-more-body {
+	margin-top: 0.5rem;
+	display: flex;
+	flex-direction: column;
+	gap: 0.45rem;
+	font-size: 0.9rem;
+	line-height: 1.55;
+}
+
+.balagha-subhead {
+	font-size: 0.85rem;
+	color: var(--muted);
+	margin: 0 0 0.4rem;
+}
+
+.balagha-concepts-list {
+	display: flex;
+	flex-direction: column;
+	gap: 0.5rem;
+}
+
+.balagha-concept-row,
+.balagha-relation-card {
+	border: 1px solid var(--line);
+	border-radius: 10px;
+	padding: 0.55rem 0.7rem;
+	display: flex;
+	flex-direction: column;
+	gap: 0.35rem;
+}
+
+.balagha-quiz-reveal {
+	margin-top: 0.75rem;
+	border: 1px solid var(--line);
+	border-radius: 10px;
+	padding: 0.75rem;
+	background: var(--paper);
+	display: flex;
+	flex-direction: column;
+	gap: 0.4rem;
+	line-height: 1.55;
+}

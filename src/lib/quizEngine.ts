@@ -586,7 +586,7 @@ function hashCode(str: string): number {
 	return h >>> 0;
 }
 
-function seededShuffle<T>(items: T[], seedStr: string): T[] {
+export function seededShuffle<T>(items: T[], seedStr: string): T[] {
 	const out = [...items];
 	let seed = hashCode(seedStr) || 1;
 	for (let i = out.length - 1; i > 0; i--) {

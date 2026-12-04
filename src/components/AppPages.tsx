@@ -36,6 +36,7 @@ interface Props {
 	route: Route;
 	readerPrefs: ReaderPrefs;
 	usulQuizEnabled: boolean;
+	balaghaQuizEnabled: boolean;
 	openSearch: (next?: Partial<ExampleQuery>) => void;
 	/** Swap the current history entry for `path`, e.g. while a search is edited. */
 	replacePath: (path: string) => void;
@@ -47,6 +48,7 @@ export function AppPages({
 	route,
 	readerPrefs,
 	usulQuizEnabled,
+	balaghaQuizEnabled,
 	openSearch,
 	replacePath,
 	onOpenSettings,
@@ -107,6 +109,7 @@ export function AppPages({
 					manifest={manifest}
 					initialLens={isQuizLens(route.tab) ? route.tab : undefined}
 					usulQuizEnabled={usulQuizEnabled}
+					balaghaQuizEnabled={balaghaQuizEnabled}
 					onLensChange={(nextLens) => replacePath(`/quiz?lens=${nextLens}`)}
 					onOpenInReader={openVersePath}
 					onOpenSearch={openSearch}
