@@ -101,3 +101,47 @@ describe("layers: findVerse", () => {
 		expect(layers.findVerse(file, 2)).toBe(file.verses[1]);
 	});
 });
+
+it("uses settled A immediately after switching A to B to A", async () => {
+	let state: unknown;
+	let cleanup: (() => void) | undefined;
+	let effect: () => undefined | (() => void);
+	vi.doMock("react", () => ({
+		useState: (init: () => unknown) => {
+			state ??= init();
+			return [
+				state,
+				(value: unknown) => {
+					state = value;
+				},
+			];
+		},
+		useEffect: (run: typeof effect) => {
+			effect = run;
+		},
+	}));
+	try {
+		vi.resetModules();
+		const { useLayer: renderLayer, loadLayer } = await import(
+			"../../src/lib/layers"
+		);
+		fetchMock
+			.mockResolvedValueOnce(jsonResponse({ n: 1 }))
+			.mockResolvedValueOnce(jsonResponse({ n: 2 }));
+		function render(n: number) {
+			const result = renderLayer("surah", n);
+			cleanup?.();
+			cleanup = effect() || undefined;
+			return result;
+		}
+		expect(render(1).loading).toBe(true);
+		expect(render(2).loading).toBe(true);
+		await loadLayer("surah", 1);
+		expect(render(1)).toMatchObject({ data: { n: 1 }, loading: false });
+		await loadLayer("surah", 2);
+		expect(render(1).data?.n).toBe(1);
+		expect(fetchMock).toHaveBeenCalledTimes(2);
+	} finally {
+		vi.doUnmock("react");
+	}
+});

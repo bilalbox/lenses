@@ -1,7 +1,7 @@
 import { useRef } from "react";
 import { useI18n } from "../lib/i18n/I18nContext";
 import { LOCALES, type Locale } from "../lib/i18n/types";
-import type { LibraryProgress } from "../lib/library";
+import { type LibraryProgress, retryLibrary } from "../lib/library";
 import {
 	READER_LAYER_KEYS,
 	type ReaderLayerKey,
@@ -255,9 +255,18 @@ export function SettingsModal({
 
 				{library ? (
 					<p className="settings-offline" role="status">
-						{library.done >= library.total
-							? t.common.offlineReady
-							: t.common.savingOffline(library.done, library.total)}
+						{library.status === "incomplete" ? (
+							<>
+								{t.common.offlineIncomplete} ({library.done}/{library.total}){" "}
+								<button type="button" onClick={() => void retryLibrary()}>
+									{t.common.retry}
+								</button>
+							</>
+						) : library.status === "ready" ? (
+							t.common.offlineReady
+						) : (
+							t.common.savingOffline(library.done, library.total)
+						)}
 					</p>
 				) : null}
 

@@ -16,6 +16,11 @@ export const id: Translations = {
 		previous: "Sebelumnya",
 		next: "Berikutnya",
 		search: "Cari",
+		retry: "Coba lagi",
+		offlineIncomplete: "Unduhan luring belum selesai",
+		invalidVerse: "Masukkan nomor surah dan ayat yang valid.",
+		quizUnavailable: "Kuis ini gagal dimuat.",
+		quizEmpty: "Tidak ada soal untuk kuis ini.",
 		offlineReady: "Tersedia offline",
 		savingOffline: (done: number, total: number) =>
 			`Menyimpan Al-Qur'an secara offline, ${formatNum(Math.max(done, 1), "id")} dari ${formatNum(total, "id")}.`,

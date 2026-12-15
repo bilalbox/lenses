@@ -17,6 +17,11 @@ export const en: Translations = {
 		previous: "Previous",
 		next: "Next",
 		search: "Search",
+		retry: "Retry",
+		offlineIncomplete: "Offline download incomplete",
+		invalidVerse: "Enter a valid surah and verse.",
+		quizUnavailable: "Could not load this quiz.",
+		quizEmpty: "No questions are available for this quiz.",
 		offlineReady: "Available offline",
 		savingOffline: (done: number, total: number) =>
 			`Saving the Quran offline, ${formatNum(Math.max(done, 1), "en")} of ${formatNum(total, "en")}.`,

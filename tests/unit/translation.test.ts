@@ -60,3 +60,35 @@ describe("loadVerseTranslation", () => {
 		expect(text).toBe("");
 	});
 });
+
+describe("recovering translations", () => {
+	afterEach(() => vi.unstubAllGlobals());
+	it.each([
+		new Error("offline"),
+		new Response("", { status: 503 }),
+		new Response("{"),
+		Response.json({ result: { translation: " " } }),
+	])("retries empty responses %#", async (failure) => {
+		vi.resetModules();
+		const { loadVerseTranslation: load } = await import(
+			"../../src/lib/translation"
+		);
+		const fetchMock = vi
+			.fn()
+			.mockResolvedValue(Response.json({ result: { translation: " text " } }));
+		if (failure instanceof Error) fetchMock.mockRejectedValueOnce(failure);
+		else fetchMock.mockResolvedValueOnce(failure);
+		vi.stubGlobal("fetch", fetchMock);
+		vi.stubGlobal("localStorage", {
+			getItem: () => null,
+			setItem: () => {
+				throw Error("quota");
+			},
+		});
+		const read = () => load("english_saheeh", 1, 3);
+		expect(await Promise.all([read(), read()])).toEqual(["", ""]);
+		expect(await read()).toBe("text");
+		expect(await read()).toBe("text");
+		expect(fetchMock).toHaveBeenCalledTimes(2);
+	});
+});

@@ -5,13 +5,13 @@ import {
 	useMemo,
 	useState,
 } from "react";
-import { normalizeDigits } from "../lib/i18n/format";
 import { useI18n } from "../lib/i18n/I18nContext";
 import { findVerse, useLayer } from "../lib/layers";
 import { adjacentVerse } from "../lib/manifest";
 import { sentenceOfWord } from "../lib/noorBayan";
 import { useReaderLayers } from "../lib/readerLayers";
 import type { ReaderPrefs } from "../lib/readerPrefs";
+import { readJump } from "../lib/route";
 import type {
 	ExampleQuery,
 	Manifest,
@@ -68,12 +68,11 @@ export function VerseScreen({
 	const verse = (file && findVerse(file, verseNumber)) ?? null;
 	const word = verse?.w.find((item) => item.n === wordNumber);
 
-	const goJump = (event: FormEvent) => {
+	const goJump = (event: FormEvent<HTMLFormElement>) => {
 		event.preventDefault();
-		const raw = normalizeDigits(jump).trim();
-		const match = raw.match(/^(\d{1,3})\s*[:\u061b]\s*(\d{1,3})$/);
-		if (!match) return;
-		onNavigate(Number(match[1]), Number(match[2]));
+		if (!manifest) return;
+		const ref = readJump(event.currentTarget, manifest, t.common.invalidVerse);
+		if (ref) onNavigate(ref.sura, ref.verse);
 	};
 
 	const step = useCallback(
@@ -113,6 +112,8 @@ export function VerseScreen({
 						<label>
 							{t.common.verse}
 							<input
+								name="jump"
+								onInput={(event) => event.currentTarget.setCustomValidity("")}
 								value={jump}
 								onChange={(event) => setJump(event.target.value)}
 								inputMode="numeric"
@@ -132,6 +133,8 @@ export function VerseScreen({
 
 				{error ? (
 					<p className="banner error">{error}</p>
+				) : file && !verse ? (
+					<p className="banner error">{t.common.invalidVerse}</p>
 				) : !verse || !unit ? (
 					<div className="skeleton" aria-hidden="true">
 						<span />

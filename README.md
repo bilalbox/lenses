@@ -17,7 +17,8 @@ The dev server listens on [http://127.0.0.1:43123](http://127.0.0.1:43123). The 
 pnpm build    # typecheck and production build
 pnpm preview  # serve the production build
 pnpm lint
-pnpm data:all # rebuild every JSON file from the upstream sources, in order
+pnpm data:all      # rebuild layers with downloadable sources
+pnpm data:complete # also rebuild the iʿrāb dictionary from a local EPUB
 ```
 
 A production build registers a service worker. The shell is precached. Fonts and surah files are cached as they are fetched, and after the first verse appears the app keeps downloading the rest of the library in the background. A later visit, including an offline one, reads from that cache. Use the browser install prompt, or the Install button when the browser offers one.
@@ -44,7 +45,9 @@ pnpm deploy:preview    # branch Preview (does not replace production)
 
 ## Data and licenses
 
-`pnpm data:all` runs the pipeline scripts in `scripts/` in order: `build_data.py` (surah files, verse and word indexes, the manifest's core), then the syntax, mutashābih, and `quran.db` enrichment builds, and last the quiz bank (`build_quiz_bank.ts`, which reads the surah and syntax files). Each downloads public files into `data/cache/` (gitignored) and writes compact JSON through `scripts/pipeline.py`, which also owns `manifest.json` and `public/data/NOTICES.txt`: every script edits only its own keys and notice sections, so any script can be rerun on its own. Nothing scrapes corpus.quran.com or tafsir.app.
+For the complete production dataset, save the [iʿrāb dictionary EPUB](https://thahabi.org/book/20680) as `data/cache/almujam-almufassal.epub` before running `pnpm data:complete`. Its final step, `pnpm data:irab`, writes `irabDictionary.json`. Both rebuilds exclude the experimental Usul spike.
+
+`pnpm data:all` runs the pipeline scripts in `scripts/` in order: `build_data.py` (surah files, verse and word indexes, the manifest's core), then the syntax, mutashābih, and `quran.db` enrichment builds, the lexicon, wujūh, and Balagha (`pnpm data:balagha` writes the surah layers and `balaghaQuiz.json`), and last the quiz bank (`build_quiz_bank.ts`, which reads the surah and syntax files). Each downloads public files into `data/cache/` (gitignored) and writes compact JSON through `scripts/pipeline.py`, which also owns `manifest.json` and `public/data/NOTICES.txt`: every script edits only its own keys and notice sections, so any script can be rerun on its own. Nothing scrapes corpus.quran.com or tafsir.app.
 
 | Source                                                                                   | What it contributes                                    | License                                                                                                                                                                        |
 | ---------------------------------------------------------------------------------------- | ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |

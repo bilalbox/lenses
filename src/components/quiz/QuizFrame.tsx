@@ -3,7 +3,9 @@
  * place, the rail of step dots, score and skip, and the animated pane holding the current
  * step. Each lens supplies its ayah, crumbs and step.
  */
+
 import type { Dispatch, ReactNode, RefObject } from "react";
+import type { BalaghaQuestion } from "../../lib/balaghaQuiz";
 import { useI18n } from "../../lib/i18n/I18nContext";
 import type { QuizLens } from "../../lib/quizCatalog";
 import {
@@ -53,6 +55,7 @@ export function missingLabels(
 }
 
 export function QuizFrame({
+	balaghaQuestion,
 	lens,
 	questionKey,
 	props,
@@ -66,6 +69,7 @@ export function QuizFrame({
 	lens: QuizLens;
 	/** Remounts the ayah and the step pane (and replays their entry) per question. */
 	questionKey: string;
+	balaghaQuestion?: BalaghaQuestion;
 	props: LensProps<unknown>;
 	crumbs: QuizCrumb[];
 	/** The ayah line inside the ayah box. */
@@ -80,7 +84,7 @@ export function QuizFrame({
 	const { t } = useI18n();
 	const { session } = props;
 	const step = currentStep(session);
-	const { filled, total } = progress(session);
+	const { filled, total } = progress(session, balaghaQuestion);
 
 	return (
 		<div className="quiz-wizard-viewport anim-soft-enter">

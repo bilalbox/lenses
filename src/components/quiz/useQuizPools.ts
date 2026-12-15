@@ -5,131 +5,89 @@
  */
 import { useEffect, useMemo, useState } from "react";
 import { buildBalaghaPool } from "../../lib/balaghaQuiz";
-import type { BalaghaQuizFile } from "../../lib/balaghaTypes";
-import { loadLayer } from "../../lib/layers";
+import { loadLayer, useLayer } from "../../lib/layers";
 import { toMutashabihQuestions } from "../../lib/mutashabihQuiz";
 import {
 	CURATED_SURAHS,
 	EXTENDED_QUIZ_SURAHS,
-	type GrammarPools,
 	hydrateQuizPools,
-	type QuizBankFile,
 	type QuizPools,
 	type UsulQuestion,
 } from "../../lib/quizBank";
-import { QUIZ_ROLES } from "../../lib/quizCatalog";
-import type { Manifest, MutashabihQuizFile, SurahFile } from "../../lib/types";
-import type { UsuliShahid } from "../../lib/usulTypes";
+import { QUIZ_ROLES, type QuizLens } from "../../lib/quizCatalog";
+import type { Manifest, SurahFile } from "../../lib/types";
 
-const NO_GRAMMAR: GrammarPools = { irab: [], sarf: [] };
+export async function loadSurahs(numbers: readonly number[]) {
+	const files = await Promise.all(
+		numbers.map((n) => loadLayer("surah", n).catch(() => null)),
+	);
+	return files.filter((file): file is SurahFile => file !== null);
+}
+
+function useSurahs(attempt: number) {
+	const [batches, setBatches] = useState<SurahFile[][]>([]);
+	const [finished, setFinished] = useState(-1);
+	useEffect(() => {
+		let cancelled = false;
+		async function collect() {
+			for (const numbers of [CURATED_SURAHS, EXTENDED_QUIZ_SURAHS]) {
+				const files = await loadSurahs(numbers);
+				if (cancelled) return;
+				setBatches((prev) => {
+					const seen = new Set(prev.flat().map((file) => file.n));
+					const added = files.filter((file) => !seen.has(file.n));
+					return added.length ? [...prev, added] : prev;
+				});
+			}
+			setFinished(attempt);
+		}
+		void collect();
+		return () => {
+			cancelled = true;
+		};
+	}, [attempt]);
+	return { batches, pending: attempt !== finished };
+}
+
+export function poolStatus(count: number, pending: boolean, failed: boolean) {
+	if (count) return "ready";
+	if (pending) return "loading";
+	return failed ? "failed" : "empty";
+}
+
+const SURAH_COUNT = new Set([...CURATED_SURAHS, ...EXTENDED_QUIZ_SURAHS]).size;
 const OFFERED_ROLES = new Set(QUIZ_ROLES.map((role) => role.code));
 
 export function useQuizPools(
 	manifest: Manifest,
 	usulEnabled = false,
 	balaghaEnabled = false,
-): {
-	pools: QuizPools;
-	loading: boolean;
-} {
-	const [loadedFiles, setLoadedFiles] = useState<SurahFile[]>([]);
-	const [grammarBank, setGrammarBank] = useState<QuizBankFile | null>(null);
-	const [loading, setLoading] = useState(true);
-	const [mutashabihBank, setMutashabihBank] =
-		useState<MutashabihQuizFile | null>(null);
-	const [balaghaBank, setBalaghaBank] = useState<BalaghaQuizFile | null>(null);
-	const [balaghaLoading, setBalaghaLoading] = useState(false);
-	const [usulBank, setUsulBank] = useState<UsuliShahid[] | null>(null);
-	const [surah2, setSurah2] = useState<SurahFile | null>(null);
-	const [usulLoading, setUsulLoading] = useState(false);
-
-	// Wave 1: Load CURATED_SURAHS immediately for fast initial paint
-	useEffect(() => {
-		if (!manifest) return;
-		let cancel = false;
-		Promise.all([
-			Promise.all(CURATED_SURAHS.map((n) => loadLayer("surah", n))),
-			// Each bank is one file; without one only its lenses are empty.
-			loadLayer("quizBank").catch(() => null),
-			loadLayer("mutashabihQuiz").catch(() => null),
-		])
-			.then(([files, bank, mutashabih]) => {
-				if (cancel) return;
-				setLoadedFiles(files);
-				setGrammarBank(bank);
-				setMutashabihBank(mutashabih);
-				setLoading(false);
-
-				// Wave 2: Load EXTENDED_QUIZ_SURAHS in the background for deeper variety
-				void Promise.all(
-					EXTENDED_QUIZ_SURAHS.map((n) =>
-						loadLayer("surah", n).catch(() => null),
-					),
-				).then((more) => {
-					if (cancel) return;
-					const validMore = more.filter((f): f is SurahFile => f !== null);
-					if (validMore.length > 0) {
-						setLoadedFiles((prev) => {
-							const seen = new Set(prev.map((p) => p.n));
-							return [...prev, ...validMore.filter((f) => !seen.has(f.n))];
-						});
-					}
-				});
-			})
-			.catch(() => {
-				if (!cancel) setLoading(false);
-			});
-		return () => {
-			cancel = true;
+) {
+	const [attempt, setAttempt] = useState(0);
+	const { batches, pending } = useSurahs(attempt);
+	const loadedFiles = useMemo(() => batches.flat(), [batches]);
+	const grammar = useLayer("quizBank", { attempt });
+	const mutashabih = useLayer("mutashabihQuiz", { attempt });
+	const balagha = useLayer("balaghaQuiz", { attempt, enabled: balaghaEnabled });
+	const usul = useLayer("usul", 2, { attempt, enabled: usulEnabled });
+	const { data: surah2 } = useLayer("surah", 2, {
+		attempt,
+		enabled: usulEnabled,
+	});
+	const mutashabihBank = mutashabih.data;
+	const balaghaBank = balagha.data;
+	const usulBank = usul.data?.shawahid;
+	// Hydrate each new batch separately so a retry cannot shift an active question.
+	const grammarPools = useMemo(() => {
+		const bank = grammar.data;
+		const groups = bank
+			? batches.map((files) => hydrateQuizPools(bank, files))
+			: [];
+		return {
+			irab: groups.flatMap((g) => g.irab),
+			sarf: groups.flatMap((g) => g.sarf),
 		};
-	}, [manifest]);
-
-	useEffect(() => {
-		if (!manifest || !balaghaEnabled || balaghaBank !== null) return;
-		let cancel = false;
-		setBalaghaLoading(true);
-		loadLayer("balaghaQuiz")
-			.catch(() => null)
-			.then((balagha) => {
-				if (cancel) return;
-				setBalaghaBank(balagha);
-				setBalaghaLoading(false);
-			})
-			.catch(() => {
-				if (!cancel) setBalaghaLoading(false);
-			});
-		return () => {
-			cancel = true;
-		};
-	}, [balaghaBank, balaghaEnabled, manifest]);
-
-	useEffect(() => {
-		if (!manifest || !usulEnabled || usulBank !== null) return;
-		let cancel = false;
-		setUsulLoading(true);
-		Promise.all([
-			loadLayer("usul", 2).catch(() => null),
-			loadLayer("surah", 2).catch(() => null),
-		])
-			.then(([usul, s2]) => {
-				if (cancel) return;
-				setUsulBank(usul ? usul.shawahid : []);
-				setSurah2(s2);
-				setUsulLoading(false);
-			})
-			.catch(() => {
-				if (!cancel) setUsulLoading(false);
-			});
-		return () => {
-			cancel = true;
-		};
-	}, [manifest, usulBank, usulEnabled]);
-
-	const grammarPools = useMemo(
-		() =>
-			grammarBank ? hydrateQuizPools(grammarBank, loadedFiles) : NO_GRAMMAR,
-		[grammarBank, loadedFiles],
-	);
+	}, [grammar.data, batches]);
 	const usulPool = useMemo<UsulQuestion[]>(() => {
 		if (!usulBank) return [];
 		return usulBank.map((s) => {
@@ -168,11 +126,18 @@ export function useQuizPools(
 		};
 	}, [grammarPools, mutashabihBank, manifest.units, usulPool, balaghaPool]);
 
-	return {
-		pools,
-		loading:
-			loading ||
-			(usulEnabled && usulLoading) ||
-			(balaghaEnabled && balaghaLoading),
-	};
+	const incomplete = loadedFiles.length < SURAH_COUNT;
+	function status(lens: QuizLens) {
+		const count = pools[lens]?.length ?? 0;
+		if (lens === "irab" || lens === "sarf") {
+			return poolStatus(
+				count,
+				grammar.loading || (!!grammar.data && pending),
+				!!grammar.error || incomplete,
+			);
+		}
+		const bank = { mutashabih, balagha, usul }[lens];
+		return poolStatus(count, bank.loading, !!bank.error);
+	}
+	return { pools, status, retry: () => setAttempt((n) => n + 1) };
 }

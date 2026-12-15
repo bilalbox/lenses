@@ -10,12 +10,12 @@ import {
 } from "./components/Icons";
 import { SettingsModal } from "./components/SettingsModal";
 import {
+	homeVerse,
 	openingPath,
 	rememberPath,
 	rememberVerse,
 	resumePath,
 } from "./lib/home";
-import { normalizeDigits } from "./lib/i18n/format";
 import { useI18n } from "./lib/i18n/I18nContext";
 import { useLayer } from "./lib/layers";
 import {
@@ -38,7 +38,13 @@ import {
 	saveReaderPrefs,
 } from "./lib/readerPrefs";
 import { clearResultsTrail } from "./lib/resultsMemory";
-import { examplesPath, parseRoute, retiredPageRedirect } from "./lib/route";
+import {
+	examplesPath,
+	parseRoute,
+	readJump,
+	retiredPageRedirect,
+	validVerse,
+} from "./lib/route";
 import type { ExampleQuery, Manifest, Route } from "./lib/types";
 
 /** Pages a verse opened from results can go between without losing the way back. */
@@ -180,8 +186,15 @@ export function App() {
 	}, []);
 
 	useEffect(() => {
+		if (route.page === "verse") {
+			if (!manifest) return;
+			if (!validVerse(manifest, route)) {
+				location.replace(`#/${homeVerse.sura}/${homeVerse.verse}`);
+				return;
+			}
+		}
 		rememberRoute(route);
-	}, [route]);
+	}, [route, manifest]);
 
 	// The reader's way back to results lasts while the reader moves between
 	// verses and results; going anywhere else ends it.
@@ -328,7 +341,8 @@ export function App() {
 						</div>
 					}
 				>
-					{manifest ? (
+					{manifest &&
+					(route.page !== "verse" || validVerse(manifest, route)) ? (
 						<AppPages
 							manifest={manifest}
 							route={route}
@@ -357,22 +371,18 @@ export function App() {
 					<form
 						onSubmit={(event) => {
 							event.preventDefault();
-							const raw = (
-								event.currentTarget.elements.namedItem(
-									"jump",
-								) as HTMLInputElement
-							).value;
-							const input = normalizeDigits(raw);
-							const match = input
-								.trim()
-								.match(/^(\d{1,3})\s*[:\u061b]\s*(\d{1,3})$/);
-							if (match) {
-								navigateHash(`/${Number(match[1])}/${Number(match[2])}`);
-							}
+							if (!manifest) return;
+							const ref = readJump(
+								event.currentTarget,
+								manifest,
+								t.common.invalidVerse,
+							);
+							if (ref) navigateHash(`/${ref.sura}/${ref.verse}`);
 						}}
 					>
 						<input
 							name="jump"
+							onInput={(event) => event.currentTarget.setCustomValidity("")}
 							aria-label={t.common.chapterAndVerse}
 							defaultValue={`${formatNumber(route.sura)}:${formatNumber(route.verse)}`}
 							key={`${route.sura}:${route.verse}`}

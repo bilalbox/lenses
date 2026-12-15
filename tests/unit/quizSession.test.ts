@@ -424,3 +424,29 @@ describe("quizSession: wizard navigation and lenses", () => {
 		expect(state.streak).toBe(1);
 	});
 });
+
+describe("Balagha progress", () => {
+	it.each([
+		["spot_qarinah", ["qarinahWord", "metType", "domainPair"]],
+		["map_pillars", ["subject", "image", "ground", "metType"]],
+	] as const)("counts the steps for %s", (mode, fields) => {
+		const q = {
+			item: { mode },
+		} as import("../../src/lib/balaghaQuiz").BalaghaQuestion;
+		let state = initQuizSession("balagha");
+		const total = fields.length + 1;
+		expect(progress(state, q)).toEqual({ filled: 1, total });
+		fields.forEach((field, index) => {
+			state = reduceQuizSession(
+				state,
+				{
+					type: "answer",
+					field,
+					value: field === "qarinahWord" ? 2 : "answer",
+				},
+				{ irab: [], sarf: [], mutashabih: [], balagha: [q] },
+			);
+			expect(progress(state, q)).toEqual({ filled: index + 2, total });
+		});
+	});
+});

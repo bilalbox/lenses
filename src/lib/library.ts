@@ -5,6 +5,7 @@ import type { Manifest } from "./types";
 export interface LibraryProgress {
 	done: number;
 	total: number;
+	status: "saving" | "ready" | "incomplete";
 }
 
 const listeners = new Set<(progress: LibraryProgress) => void>();
@@ -18,7 +19,7 @@ function publish(progress: LibraryProgress) {
 
 export function watchLibrary(listener: (progress: LibraryProgress) => void) {
 	listeners.add(listener);
-	if (latest && latest.done < latest.total) listener(latest);
+	if (latest) listener(latest);
 	return () => {
 		listeners.delete(listener);
 	};
@@ -45,25 +46,79 @@ async function fill(manifest: Manifest) {
 		return a - b;
 	});
 	const urls = [
+		layerUrl("manifest"),
 		...surahs.map((sura) => layerUrl("surah", sura)),
 		layerUrl("verses"),
 		layerUrl("versesId"),
 		layerUrl("words"),
 		layerUrl("wordStats"),
 	];
-	let cursor = 0;
-	let done = 0;
+
+	await download(urls);
+}
+
+const wait = (ms: number) =>
+	new Promise<void>((resolve) => setTimeout(resolve, ms));
+let retry: (() => Promise<void>) | undefined;
+export function retryLibrary() {
+	return retry?.();
+}
+
+async function missing(urls: string[]) {
+	const keys = await caches.keys();
+	if (!keys.includes("lenses-quran")) return urls;
+	const cache = await caches.open("lenses-quran");
+	const entries = new Set((await cache.keys()).map((request) => request.url));
+	return urls.filter((url) => !entries.has(new URL(url, location.href).href));
+}
+
+async function download(urls: string[], pending = urls) {
+	retry = undefined;
 	const total = urls.length;
-	publish({ done, total });
-
-	if ("serviceWorker" in navigator) {
-		await Promise.race([
-			navigator.serviceWorker.ready,
-			new Promise((resolve) => setTimeout(resolve, 4000)),
-		]);
+	let done = total - pending.length;
+	publish({ done, total, status: "saving" });
+	let remaining = pending;
+	try {
+		if (navigator.serviceWorker && !navigator.serviceWorker.controller) {
+			// Activation can precede clients.claim() on the first visit.
+			const worker = navigator.serviceWorker;
+			await new Promise<void>((resolve) => {
+				const finish = () => {
+					clearTimeout(timeout);
+					worker.removeEventListener("controllerchange", finish);
+					resolve();
+				};
+				const timeout = setTimeout(finish, 4000);
+				worker.addEventListener("controllerchange", finish);
+			});
+		}
+		if (!navigator.serviceWorker?.controller || !globalThis.caches) return;
+		void navigator.storage?.persist?.().catch(() => false);
+		await fetchQueue(pending, () => {
+			done++;
+			publish({ done, total, status: "saving" });
+		});
+		// Workbox writes can finish after the response body is consumed.
+		for (const delay of [0, 100, 400, 1000]) {
+			if (delay) await wait(delay);
+			remaining = await missing(urls);
+			if (!remaining.length) break;
+		}
+	} catch {
+		// Private browsing or a storage error can prevent verification.
+		remaining = urls;
+	} finally {
+		if (remaining.length) retry = () => download(urls, remaining);
+		publish({
+			done: total - remaining.length,
+			total,
+			status: remaining.length ? "incomplete" : "ready",
+		});
 	}
-	void navigator.storage?.persist?.();
+}
 
+async function fetchQueue(urls: string[], processed: () => void) {
+	let cursor = 0;
 	async function worker() {
 		for (;;) {
 			const index = cursor;
@@ -76,10 +131,9 @@ async function fill(manifest: Manifest) {
 				if (!response.ok) throw new Error(String(response.status));
 				await response.arrayBuffer();
 			} catch {
-				// A later visit retries. The open verse does not depend on this queue.
+				// Cache verification determines what to retry. The open verse does not depend on this queue.
 			}
-			done += 1;
-			publish({ done, total });
+			processed();
 		}
 	}
 

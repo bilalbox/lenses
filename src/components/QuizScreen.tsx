@@ -4,6 +4,7 @@
  */
 import { useCallback, useEffect, useReducer, useRef } from "react";
 import type { BalaghaQuestion } from "../lib/balaghaQuiz";
+import { useI18n } from "../lib/i18n/I18nContext";
 import type { MutashabihQuestion } from "../lib/mutashabihQuiz";
 import type { QuizQuestion, SarfQuestion, UsulQuestion } from "../lib/quizBank";
 import type { QuizLens } from "../lib/quizCatalog";
@@ -16,6 +17,7 @@ import {
 	reduceQuizSession,
 } from "../lib/quizSession";
 import type { ExampleQuery, Manifest } from "../lib/types";
+import { QuizLensSwitcher } from "./QuizChrome";
 import { BalaghaLens } from "./quiz/BalaghaLens";
 import { IrabLens } from "./quiz/IrabLens";
 import { MutashabihLens } from "./quiz/MutashabihLens";
@@ -53,11 +55,12 @@ export function QuizScreen({
 	onOpenSearch?: (seed: Partial<ExampleQuery>) => void;
 	onOpenSettings?: () => void;
 }) {
-	const { pools: quizPools, loading } = useQuizPools(
-		manifest,
-		usulQuizEnabled,
-		balaghaQuizEnabled,
-	);
+	const { t } = useI18n();
+	const {
+		pools: quizPools,
+		status,
+		retry,
+	} = useQuizPools(manifest, usulQuizEnabled, balaghaQuizEnabled);
 	// The reducer reads the pools of the latest render.
 	const pools = useRef(quizPools);
 	pools.current = quizPools;
@@ -125,12 +128,11 @@ export function QuizScreen({
 	]);
 	const targetBtnRef = useRef<HTMLButtonElement | null>(null);
 	const ayahBoxRef = useRef<HTMLDivElement | null>(null);
-	const { irab: irabPool, sarf: sarfPool } = quizPools;
+	const availability = status(lens);
 
 	// Always open quiz on a random verse (once curated pools are ready).
 	useEffect(() => {
-		if (session.seeded || loading) return;
-		if (irabPool.length === 0 && sarfPool.length === 0) return;
+		if (session.seeded || availability !== "ready") return;
 		const raf = requestAnimationFrame(() => {
 			dispatch({
 				type: "seed",
@@ -144,7 +146,7 @@ export function QuizScreen({
 			});
 		});
 		return () => cancelAnimationFrame(raf);
-	}, [irabPool.length, loading, session.seeded, sarfPool.length]);
+	}, [availability, session.seeded]);
 
 	const question = activeQuestion(session, pools.current);
 	const questionId = question?.id;
@@ -184,7 +186,29 @@ export function QuizScreen({
 		}
 	}, [lens, questionId]);
 
-	if (loading || !session.seeded || !question) {
+	if (availability === "failed" || availability === "empty") {
+		return (
+			<section>
+				<QuizLensSwitcher
+					lens={lens}
+					usulEnabled={usulQuizEnabled}
+					balaghaEnabled={balaghaQuizEnabled}
+					onSelect={handleSelectLens}
+				/>
+				<div className="banner" role="tabpanel" id="quiz-lens-panel">
+					<p role="status">
+						{availability === "failed"
+							? t.common.quizUnavailable
+							: t.common.quizEmpty}
+					</p>
+					<button type="button" onClick={retry}>
+						{t.common.retry}
+					</button>
+				</div>
+			</section>
+		);
+	}
+	if (!session.seeded || !question) {
 		return (
 			<div className="skeleton page-skeleton" aria-hidden="true">
 				<span />

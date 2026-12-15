@@ -129,6 +129,7 @@ export interface LayerState<T> {
 interface LayerOptions {
 	/** When false nothing is fetched and no data is returned. Defaults to true. */
 	enabled?: boolean;
+	attempt?: number;
 }
 
 const IDLE: LayerState<never> = { data: undefined, loading: false, error: "" };
@@ -141,20 +142,26 @@ function stateFor<T>(url: string | null): LayerState<T> {
 	return { data: undefined, loading: true, error: "" };
 }
 
-function useRequest<T>(url: string | null): LayerState<T> {
-	const [state, setState] = useState(() => ({ url, ...stateFor<T>(url) }));
+function useRequest<T>(url: string | null, attempt = 0): LayerState<T> {
+	const [state, setState] = useState(() => ({
+		url,
+		attempt,
+		...stateFor<T>(url),
+	}));
 
 	useEffect(() => {
-		if (!url || settled.has(url)) return;
+		if (!url) return;
 		let cancelled = false;
 		request<T>(url).then(
 			(data) => {
-				if (!cancelled) setState({ url, data, loading: false, error: "" });
+				if (!cancelled)
+					setState({ url, attempt, data, loading: false, error: "" });
 			},
 			(reason: unknown) => {
 				if (!cancelled)
 					setState({
 						url,
+						attempt,
 						data: undefined,
 						loading: false,
 						error: reason instanceof Error ? reason.message : String(reason),
@@ -164,11 +171,16 @@ function useRequest<T>(url: string | null): LayerState<T> {
 		return () => {
 			cancelled = true;
 		};
-	}, [url]);
+	}, [url, attempt]);
 
 	// A new URL answers from the cache (or as loading) on the same render,
 	// never with the previous URL's data.
-	if (state.url !== url) return stateFor<T>(url);
+	if (
+		state.attempt !== attempt ||
+		state.url !== url ||
+		(url && settled.has(url))
+	)
+		return stateFor<T>(url);
 	return state;
 }
 
@@ -190,7 +202,7 @@ export function useLayer(
 	const options =
 		typeof suraOrOptions === "number" ? maybeOptions : suraOrOptions;
 	const enabled = options?.enabled ?? true;
-	return useRequest(enabled ? layerUrl(kind, sura) : null);
+	return useRequest(enabled ? layerUrl(kind, sura) : null, options?.attempt);
 }
 
 /** One verse's entry from a per-surah layer; `data` is undefined while loading or when the verse has none. */

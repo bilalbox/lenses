@@ -482,6 +482,7 @@ export function BalaghaLens(
 
 	return (
 		<QuizFrame
+			balaghaQuestion={q}
 			lens="balagha"
 			questionKey={q.id}
 			props={props as LensProps<unknown>}

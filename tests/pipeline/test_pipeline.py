@@ -138,3 +138,17 @@ def test_fetch_cached_reuses_a_cached_file(tmp_path: Path) -> None:
     cached.write_text("already here")
     # An unroutable URL proves no request is made.
     assert fetch_cached("http://0.0.0.0:9/never", cached) == cached
+
+
+def test_dataset_rebuild_commands():
+    root = Path(__file__).resolve().parents[2]
+    scripts = json.loads((root / "package.json").read_text())["scripts"]
+    public = scripts["data:all"].split(" && ")
+    assert public.count("pnpm data:balagha") == 1
+    assert public.index("pnpm data") < public.index("pnpm data:balagha")
+    assert "pnpm data:irab" not in public
+    assert scripts["data:complete"] == "pnpm data:all && pnpm data:irab"
+    for key in ["data:balagha", "data:irab"]:
+        command, path = scripts[key].split()
+        assert command == "python3"
+        assert (root / path).is_file()

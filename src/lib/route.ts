@@ -1,5 +1,12 @@
 import { getOpeningVerse, openingPath } from "./home";
-import type { ExampleQuery, FindQuery, Route, VerseRef } from "./types";
+import { normalizeDigits } from "./i18n/format";
+import type {
+	ExampleQuery,
+	FindQuery,
+	Manifest,
+	Route,
+	VerseRef,
+} from "./types";
 
 const SIMPLE_PAGES = new Set([
 	"quiz",
@@ -124,6 +131,35 @@ export function parseRoute(hash: string): Route {
 	const sura = Number(parts[0]);
 	const verse = Number(parts[1]);
 	const word = parts[2] ? Number(parts[2]) : undefined;
-	if (!sura || !verse) return { page: "verse", ...fallback, tab, target };
+	if (!parts[1]) return { page: "verse", ...fallback, tab, target };
 	return { page: "verse", sura, verse, word, tab, target };
+}
+
+export function validVerse(manifest: Manifest, { sura, verse }: VerseRef) {
+	const unit = manifest.units.find((u) => u.n === sura);
+	return (
+		!!unit && Number.isInteger(verse) && verse >= 1 && verse <= unit.verses
+	);
+}
+
+export function parseJump(value: string, manifest: Manifest) {
+	const match = normalizeDigits(value)
+		.trim()
+		.match(/^(\d{1,3})\s*[:؛]\s*(\d{1,3})$/);
+	if (!match) return null;
+	const ref = { sura: Number(match[1]), verse: Number(match[2]) };
+	return validVerse(manifest, ref) ? ref : null;
+}
+
+export function readJump(
+	form: HTMLFormElement,
+	manifest: Manifest,
+	message: string,
+) {
+	const input = form.elements.namedItem("jump");
+	if (!(input instanceof HTMLInputElement)) return null;
+	const ref = parseJump(input.value, manifest);
+	input.setCustomValidity(ref ? "" : message);
+	if (!ref) input.reportValidity();
+	return ref;
 }

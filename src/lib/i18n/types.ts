@@ -39,6 +39,11 @@ export interface Translations {
 		previous: string;
 		next: string;
 		search: string;
+		retry: string;
+		offlineIncomplete: string;
+		invalidVerse: string;
+		quizUnavailable: string;
+		quizEmpty: string;
 		offlineReady: string;
 		savingOffline: (done: number, total: number) => string;
 		chapterAndVerse: string;

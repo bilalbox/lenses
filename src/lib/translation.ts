@@ -42,7 +42,12 @@ export function loadVerseTranslation(
 			}
 			return "";
 		})
-		.catch(() => "");
+		.catch(() => "")
+		.then((text) => {
+			if (!text && translationCache.get(cacheKey) === promise)
+				translationCache.delete(cacheKey);
+			return text;
+		});
 
 	translationCache.set(cacheKey, promise);
 	return promise;

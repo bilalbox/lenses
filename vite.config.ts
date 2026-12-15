@@ -50,7 +50,21 @@ export default defineConfig({
 				],
 			},
 			workbox: {
-				globPatterns: ["**/*.{js,css,html,svg,png,ico,webmanifest}"],
+				// The pinned glob/minimatch combination misses extension wildcards.
+				globPatterns: ["index.html", "assets/**"],
+				manifestTransforms: [
+					async (entries) => {
+						const shell = entries.filter(
+							(entry) =>
+								!entry.url.endsWith(".woff") && !entry.url.endsWith(".woff2"),
+						);
+						for (const suffix of ["index.html", ".js", ".css"]) {
+							if (!shell.some((entry) => entry.url.endsWith(suffix)))
+								throw new Error(`Offline shell missing ${suffix}`);
+						}
+						return { manifest: shell };
+					},
+				],
 				maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
 				navigateFallback: "index.html",
 				navigateFallbackDenylist: [/^\/data\//],

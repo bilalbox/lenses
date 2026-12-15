@@ -22,6 +22,11 @@ export const ar: Translations = {
 		previous: "السابق",
 		next: "التالي",
 		search: "بحث",
+		retry: "إعادة المحاولة",
+		offlineIncomplete: "لم يكتمل التنزيل للاستخدام دون اتصال",
+		invalidVerse: "أدخل رقم سورة وآية صحيحين.",
+		quizUnavailable: "تعذّر تحميل هذا الاختبار.",
+		quizEmpty: "لا توجد أسئلة متاحة لهذا الاختبار.",
 		offlineReady: "متاح دون اتصال",
 		savingOffline: (done: number, total: number) =>
 			`جارٍ حفظ القرآن للعمل دون اتصال، ${formatNum(Math.max(done, 1), "ar")} من ${formatNum(total, "ar")}.`,
