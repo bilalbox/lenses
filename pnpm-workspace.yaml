@@ -2,10 +2,10 @@ allowBuilds:
   esbuild: true
   workerd: true
 # Force fixed releases for transitive vulns parents have not bumped yet.
-# minimatch 5.x (via jake/filelist) and glob 11 (via workbox-build) stay as-is.
+# minimatch 5.x (via jake/filelist) stays as-is.
 overrides:
-  "minimatch@10": 11.0.8
-  "glob@13": 14.0.6
+  "minimatch@10 || 11": 11.0.10
+  "glob@11 || 13": 14.0.6
   ws: 8.23.1
 minimumReleaseAgeExclude:
   - "@fontsource/source-sans-3@5.3.1"
