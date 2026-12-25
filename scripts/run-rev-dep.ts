@@ -33,7 +33,13 @@ function main(): void {
 		},
 	);
 	if (result.error) throw result.error;
-	process.exit(result.status ?? 1);
+	const status = result.status ?? 1;
+	if (status !== 0) {
+		console.error(
+			"fix: break circular imports, remove unused exports/files/deps, or tune entrypoints in rev-dep.config.json",
+		);
+	}
+	process.exit(status);
 }
 
 const entryArg = process.argv[1];

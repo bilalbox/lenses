@@ -11,7 +11,10 @@ import { spawnSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
-import type { Finding } from "../../tools/quality/ratchets/compare";
+import type {
+	CompareResult,
+	Finding,
+} from "../../tools/quality/ratchets/compare";
 import { runRatchetTool } from "../../tools/quality/ratchets/run-tool";
 
 function resolveRoots(): string[] {
@@ -130,7 +133,8 @@ function listSourceFiles(root: string): string[] {
 			const path = join(dir, entry);
 			const st = statSync(path);
 			if (st.isDirectory()) walk(path);
-			else if (/\.(ts|tsx)$/.test(entry)) out.push(path);
+			else if (/\.(ts|tsx|mts|cts|js|jsx|mjs|cjs|svelte|vue)$/.test(entry))
+				out.push(path);
 		}
 	};
 	walk(root);
@@ -174,10 +178,26 @@ function collectComplexityFindings(): Finding[] {
 				"ignore for noExcessiveCognitiveComplexity is not an allowed ratchet strategy:",
 		);
 		for (const hit of ignores) console.error(`  ! ${hit}`);
+		console.error(
+			"fix: extract small helper functions to lower cognitive complexity (never add biome-ignore)",
+		);
 		process.exit(1);
 	}
 
 	return complexityDiagnosticsToFindings(report.diagnostics);
+}
+
+function explainFailure(result: CompareResult): void {
+	if (result.novel.length > 0 || result.regressions.length > 0) {
+		console.error(
+			"fix: extract small helper functions to lower cognitive complexity (never add biome-ignore)",
+		);
+	}
+	if (result.stale.length > 0) {
+		console.error(
+			"fix: prune fixed rows locally via `pnpm fix` or `pnpm lint:complexity -- --prune` (refused under CI).",
+		);
+	}
 }
 
 const entryArg = process.argv[1];
@@ -186,5 +206,6 @@ if (entryArg && import.meta.url === pathToFileURL(entryArg).href) {
 		name: "complexity",
 		baselinePath: "baselines/complexity.json",
 		collect: collectComplexityFindings,
+		onFailure: explainFailure,
 	});
 }

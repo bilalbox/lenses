@@ -1,4 +1,4 @@
-# Quality-kit Betterleaks v1 config (pin binary to 1.x until v2 is stable).
+# Quality-kit Betterleaks v1 config (1.x only: v2 changes flags and ignore files).
 # Extends built-in rules. Pass -c explicitly — auto-load requires --unsafe-auto-load-config.
 #
 # tools/quality/run-secret-scan.sh appends every .betterleaks.d/*.toml to this
@@ -12,10 +12,12 @@ betterleaksMinVersion = "v1.9.0"
 useDefault = true
 
 [[allowlists]]
-description = "Fixtures and the kit lock file (every Host)"
+description = "Fixtures, baselines, and the kit lock file (every Host)"
 paths = [
   # apply's lock file: content hashes keyed by path (e.g. run-secret-scan.sh).
   '''(?:^|/)\.quality-kit\.lock\.json$''',
+  # Shared and Pack ratchet baselines (coverage, file-size, complexity, biome).
+  '''(?i)(?:^|/)baselines\/.*''',
   # Intentional fixture leaks only — test source dirs are scanned.
   '''(?i)fixtures\/.*''',
 ]

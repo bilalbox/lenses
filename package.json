@@ -26,7 +26,7 @@
 		"typecheck": "tsc -b",
 		"lint:graph": "tsx scripts/run-rev-dep.ts",
 		"lint:complexity": "tsx scripts/ratchets/run-complexity.ts",
-		"lint:py": "uvx ruff@0.17.2 check . && uvx ruff@0.17.2 format --check . && uvx basedpyright@1.40.2 && uvx tach@0.35.3 check && uvx vulture@2.16 . vulture_whitelist.py",
+		"lint:py": "uvx ruff@0.17.7 check . && uvx ruff@0.17.7 format --check . && uvx basedpyright@1.40.2 && uvx tach@0.35.3 check && uvx vulture@2.16 . vulture_whitelist.py",
 		"gate:fast": "bash tools/quality/js-ts/gate.sh fast lint:py",
 		"gate:fast:py": "pnpm lint:py",
 		"gate": "bash tools/quality/js-ts/gate.sh full",
@@ -38,7 +38,9 @@
 		"fix": "biome check --write .",
 		"lint:secrets": "bash tools/quality/run-secret-scan.sh",
 		"lint:vulns": "bash tools/quality/run-vuln-scan.sh",
-		"lint:coverage": "bash tools/quality/run-coverage-ratchet.sh"
+		"lint:coverage": "bash tools/quality/run-coverage-ratchet.sh",
+		"lint:file-size": "bash tools/quality/run-file-size-ratchet.sh",
+		"gate:diff": "bash tools/quality/js-ts/gate.sh diff lint:py"
 	},
 	"dependencies": {
 		"@fontsource/literata": "^5.3.1",

@@ -1,1 +1,1 @@
-pnpm gate
+QUALITY_GATE_SKIP_UNCHANGED=1 pnpm gate:fast

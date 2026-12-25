@@ -54,7 +54,7 @@ function biomeDiagnosticsToFindings(diagnostics: BiomeDiagnostic[]): Finding[] {
 		.sort((a, b) => a.id.localeCompare(b.id));
 }
 
-function describe(d: BiomeDiagnostic): string {
+function formatDiagnostic(d: BiomeDiagnostic): string {
 	const { path, start } = d.location;
 	return `  ${path}:${start.line}:${start.column}  ${d.category ?? "(uncategorized)"}  ${d.message}`;
 }
@@ -90,7 +90,7 @@ function collectBiomeFindings(): Finding[] {
 	const unbaselinable = diagnostics.filter((d) => !isLintRule(d));
 	if (unbaselinable.length > 0) {
 		console.error("Biome diagnostics that cannot be baselined:");
-		for (const d of unbaselinable) console.error(describe(d));
+		for (const d of unbaselinable) console.error(formatDiagnostic(d));
 		console.error(FIX_HINT);
 		process.exit(1);
 	}
@@ -107,13 +107,13 @@ function explainFailure(result: CompareResult): void {
 		for (const d of diagnostics.filter(
 			(d) => isLintRule(d) && failing.has(findingId(d)),
 		)) {
-			console.error(describe(d));
+			console.error(formatDiagnostic(d));
 		}
 		console.error(FIX_HINT);
 	}
 	if (result.stale.length > 0) {
 		console.error(
-			"Prune fixed rows locally: `pnpm lint -- --update` (refused under CI).",
+			"Prune fixed rows locally: `pnpm fix` or `pnpm lint -- --prune` (refused under CI).",
 		);
 	}
 }

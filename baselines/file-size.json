@@ -1,0 +1,102 @@
+{
+	"version": 1,
+	"findings": [
+		{
+			"id": "scripts/build_balagha.py",
+			"score": 529,
+			"note": "Added via --update; replace with owning issue note."
+		},
+		{
+			"id": "scripts/build_data.py",
+			"score": 1067,
+			"note": "Added via --update; replace with owning issue note."
+		},
+		{
+			"id": "scripts/build_lexicon.py",
+			"score": 697,
+			"note": "Added via --update; replace with owning issue note."
+		},
+		{
+			"id": "scripts/build_mutashabih.py",
+			"score": 501,
+			"note": "Added via --update; replace with owning issue note."
+		},
+		{
+			"id": "scripts/build_wujuh.py",
+			"score": 1310,
+			"note": "Added via --update; replace with owning issue note."
+		},
+		{
+			"id": "scripts/usul_baqarah_spike.py",
+			"score": 806,
+			"note": "Added via --update; replace with owning issue note."
+		},
+		{
+			"id": "src/components/ExampleSearch.tsx",
+			"score": 595,
+			"note": "Added via --update; replace with owning issue note."
+		},
+		{
+			"id": "src/components/UsulSection.tsx",
+			"score": 684,
+			"note": "Added via --update; replace with owning issue note."
+		},
+		{
+			"id": "src/components/VerseScreen.tsx",
+			"score": 506,
+			"note": "Added via --update; replace with owning issue note."
+		},
+		{
+			"id": "src/components/quiz/BalaghaLens.tsx",
+			"score": 535,
+			"note": "Added via --update; replace with owning issue note."
+		},
+		{
+			"id": "src/components/quiz/IrabLens.tsx",
+			"score": 518,
+			"note": "Added via --update; replace with owning issue note."
+		},
+		{
+			"id": "src/components/quiz/UsulLens.tsx",
+			"score": 560,
+			"note": "Added via --update; replace with owning issue note."
+		},
+		{
+			"id": "src/index.css",
+			"score": 6590,
+			"note": "Added via --update; replace with owning issue note."
+		},
+		{
+			"id": "src/lib/glossary.ts",
+			"score": 1345,
+			"note": "Added via --update; replace with owning issue note."
+		},
+		{
+			"id": "src/lib/i18n/locales/ar.ts",
+			"score": 540,
+			"note": "Added via --update; replace with owning issue note."
+		},
+		{
+			"id": "src/lib/i18n/locales/id.ts",
+			"score": 540,
+			"note": "Added via --update; replace with owning issue note."
+		},
+		{
+			"id": "src/lib/quizCatalog.ts",
+			"score": 883,
+			"note": "Added via --update; replace with owning issue note."
+		},
+		{
+			"id": "src/lib/quizEngine.ts",
+			"score": 984,
+			"note": "Added via --update; replace with owning issue note."
+		},
+		{
+			"id": "tests/integration/quranData.test.ts",
+			"score": 502,
+			"note": "Added via --update; replace with owning issue note."
+		}
+	],
+	"worseWhen": "higher",
+	"maxLines": 500
+}
