@@ -8,6 +8,7 @@
 		"types": ["vite/client", "vite-plugin-pwa/client"],
 		"allowArbitraryExtensions": true,
 		"skipLibCheck": true,
+		"resolveJsonModule": true,
 
 		/* Bundler mode */
 		"moduleResolution": "bundler",

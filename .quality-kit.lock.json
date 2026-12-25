@@ -1,6 +1,6 @@
 {
 	"version": 1,
-	"kitRevision": "5ece6b7d21dd84dd3a453effbab9542c4a0658fb",
+	"kitRevision": "88d3006ce775384b001681fbd450cdde12bb826e",
 	"packs": ["js-ts", "python"],
 	"profile": "legacy",
 	"agentHooks": false,
@@ -17,6 +17,7 @@
 		".husky/pre-commit": "05d667e4905f30e13eacb15285ebd5263b5c739bbd1e0eb53c974df0735b18f7",
 		".husky/pre-push": "6244d3bb84a8b964ae5b34f35ff1f7a4e81f23072f527112db4f99c32c0a646e",
 		".nvmrc": "68ca3fba3b7e864770cb61aeb306d4bd4354b68ab4dd38450860c5d823e42a53",
+		"biome.json": "f9d1128c8179d19843100f1cdf165440ecbb7e8724ca23b52e628b7381936f43",
 		"scripts/ratchets/run-biome.ts": "fbc49ac9290d0e89aa2edc77e7557cb2145e2bf940fe30708249bbc9dd974fb5",
 		"scripts/ratchets/run-complexity.ts": "2c8476fa4d3bfc4dd62e284c38123dcd51738cbef0d57a3f5cae3c5d886583d1",
 		"scripts/run-rev-dep.ts": "cdd4cb9aa1f8aab99deed647fe872ae8f50090d2c114d639eb4b230a48e2222b",
@@ -47,6 +48,6 @@
 		"tools/quality/run-file-size-ratchet.sh": "c01e4e54a41bc34a4cd92aeca7fd3877445eb4dbc4e0f5e9fae91df5a7682df4",
 		"tools/quality/run-secret-scan.sh": "0099543dcd3ea15b8785cc270284fa14f0b1ea72ffe256c9b9242e738c3ed9a9",
 		"tools/quality/run-vuln-scan.sh": "06517684191567836b82ec6aed80671903a81ceb528c0d47516b52102633114b",
-		"tsconfig.base.json": "ceb34590a0dab9aebf4904f4eb33f39ac41fe01ca3cb6afbdcf0e2029c58e9f7"
+		"tsconfig.base.json": "a4d566b4fa986fa4b63327ba2b45163ea99983d17bd5dfc33b84bde7c222f560"
 	}
 }

@@ -1,4 +1,90 @@
 {
 	"version": 1,
-	"findings": []
+	"findings": [
+		{
+			"id": "src/components/BalaghaSection.tsx|lint/suspicious/noArrayIndexKey",
+			"score": 5,
+			"note": "Added via --update; replace with owning issue note."
+		},
+		{
+			"id": "src/components/FindResults.tsx|lint/a11y/useSemanticElements",
+			"score": 1,
+			"note": "Added via --update; replace with owning issue note."
+		},
+		{
+			"id": "src/components/IrabViews.tsx|lint/suspicious/noArrayIndexKey",
+			"score": 3,
+			"note": "Added via --update; replace with owning issue note."
+		},
+		{
+			"id": "src/components/NoorBayanTree.tsx|lint/a11y/useSemanticElements",
+			"score": 2,
+			"note": "Added via --update; replace with owning issue note."
+		},
+		{
+			"id": "src/components/QuizChrome.tsx|lint/a11y/useValidAnchor",
+			"score": 2,
+			"note": "Added via --update; replace with owning issue note."
+		},
+		{
+			"id": "src/components/QuizChrome.tsx|lint/suspicious/noArrayIndexKey",
+			"score": 1,
+			"note": "Added via --update; replace with owning issue note."
+		},
+		{
+			"id": "src/components/SettingsModal.tsx|lint/a11y/noStaticElementInteractions",
+			"score": 1,
+			"note": "Added via --update; replace with owning issue note."
+		},
+		{
+			"id": "src/components/SettingsModal.tsx|lint/a11y/useKeyWithClickEvents",
+			"score": 1,
+			"note": "Added via --update; replace with owning issue note."
+		},
+		{
+			"id": "src/components/SettingsModal.tsx|lint/a11y/useValidAnchor",
+			"score": 1,
+			"note": "Added via --update; replace with owning issue note."
+		},
+		{
+			"id": "src/components/VerseIrabCitations.tsx|lint/suspicious/noArrayIndexKey",
+			"score": 1,
+			"note": "Added via --update; replace with owning issue note."
+		},
+		{
+			"id": "src/components/WordIrabReference.tsx|lint/suspicious/noArrayIndexKey",
+			"score": 2,
+			"note": "Added via --update; replace with owning issue note."
+		},
+		{
+			"id": "src/components/WordSheet.tsx|lint/suspicious/noArrayIndexKey",
+			"score": 3,
+			"note": "Added via --update; replace with owning issue note."
+		},
+		{
+			"id": "src/components/WordWujuh.tsx|lint/suspicious/noArrayIndexKey",
+			"score": 1,
+			"note": "Added via --update; replace with owning issue note."
+		},
+		{
+			"id": "src/index.css|lint/complexity/noImportantStyles",
+			"score": 26,
+			"note": "Added via --update; replace with owning issue note."
+		},
+		{
+			"id": "src/index.css|lint/style/noDescendingSpecificity",
+			"score": 69,
+			"note": "Added via --update; replace with owning issue note."
+		},
+		{
+			"id": "src/lib/formatIrab.tsx|lint/suspicious/noArrayIndexKey",
+			"score": 3,
+			"note": "Added via --update; replace with owning issue note."
+		},
+		{
+			"id": "src/lib/formatLexicon.tsx|lint/suspicious/noArrayIndexKey",
+			"score": 6,
+			"note": "Added via --update; replace with owning issue note."
+		}
+	]
 }
