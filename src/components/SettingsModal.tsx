@@ -11,8 +11,8 @@ import { setHistoryEnabled } from "../lib/searchHistory";
 import { useModalLifecycle } from "../lib/useModal";
 import { useHistoryEnabled } from "../lib/useSearchHistory";
 import { useSheetDrag } from "../lib/useSheetGestures";
-import { BookIcon, CheckIcon, CloseIcon, MoonIcon, SunIcon } from "./Icons";
-import { UpdateSettings } from "./Updates";
+import { AboutSection } from "./AboutSection";
+import { CheckIcon, CloseIcon, MoonIcon, SunIcon } from "./Icons";
 
 interface Props {
 	isOpen: boolean;
@@ -65,16 +65,21 @@ export function SettingsModal({
 	return (
 		<div
 			className={`settings-backdrop${isClosing ? " is-closing" : ""}`}
-			onClick={onClose}
 			role="presentation"
 		>
+			<button
+				type="button"
+				className="settings-backdrop-dismiss"
+				aria-label={t.settings.closeAria}
+				onClick={onClose}
+				tabIndex={-1}
+			/>
 			<div
 				className={`settings-dialog${isClosing ? " is-closing" : ""}`}
 				role="dialog"
 				aria-modal="true"
 				aria-labelledby="settings-title"
 				ref={modalRef}
-				onClick={(event) => event.stopPropagation()}
 			>
 				<button
 					type="button"
@@ -239,22 +244,7 @@ export function SettingsModal({
 					</div>
 				</section>
 
-				<section className="settings-section">
-					<a href="#/sources" className="settings-link-card" onClick={onClose}>
-						<div className="settings-link-icon">
-							<BookIcon />
-						</div>
-						<div className="settings-link-content">
-							<strong>{t.settings.sourcesLink}</strong>
-							<small>{t.settings.sourcesDescription}</small>
-						</div>
-						<span className="settings-link-arrow" aria-hidden="true">
-							›
-						</span>
-					</a>
-				</section>
-
-				<UpdateSettings />
+				<AboutSection theme={theme} library={library} onClose={onClose} />
 
 				{library ? (
 					<p className="settings-offline" role="status">

@@ -1,0 +1,37 @@
+.settings-backdrop-dismiss {
+	position: fixed;
+	inset: 0;
+	border: 0;
+	padding: 0;
+	background: transparent;
+}
+.settings-dialog {
+	position: relative;
+	z-index: 1;
+}
+.about-group {
+	display: grid;
+	gap: 0.5rem;
+}
+.about-link-button {
+	inline-size: 100%;
+	font: inherit;
+	text-align: start;
+	cursor: pointer;
+}
+.about-version {
+	padding: 0.35rem 0.2rem 0;
+	border-top: 1px solid var(--line);
+}
+.about-version-label {
+	display: block;
+	font-size: 0.78rem;
+	font-weight: 600;
+	color: var(--muted);
+}
+.about-privacy {
+	margin: 0;
+	padding-inline: 0.2rem;
+	font-size: 0.84rem;
+	color: var(--muted);
+}

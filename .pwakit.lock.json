@@ -1,6 +1,8 @@
 {
 	"version": 1,
 	"files": {
+		"src/pwakit/feedback.ts": "e3876fdd430be0913f58b408bad110e713f069efcca70476d8685269398ac4f5",
+		"src/pwakit/sources.ts": "f3f492cdf7ed39dd2faa410954627f36b64fe268beb20edb6d84fe8e0cd7486d",
 		"src/pwakit/update.ts": "eae4617ddab4636d1e92b697bd5f4d75d45780e44af9f6725a7708b8982aa420",
 		"tools/pwakit/build-stamp.ts": "207ad16ed6516e5263ddebba9fba9eff8586d8a3b16399f317f564d6608b60cf"
 	}

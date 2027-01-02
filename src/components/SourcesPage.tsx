@@ -1,8 +1,15 @@
 import { useI18n } from "../lib/i18n/I18nContext";
 import type { Manifest } from "../lib/types";
+import { resolveSources } from "../pwakit/sources";
 
 export function SourcesPage({ manifest }: { manifest: Manifest }) {
 	const { t } = useI18n();
+	const byId = new Map(manifest.sources.map((source) => [source.id, source]));
+	const sources = resolveSources(
+		manifest.sources,
+		(id) => t.sources.items?.[id],
+		(id) => byId.get(id),
+	);
 
 	return (
 		<article className="sources-page anim-soft-enter">
@@ -17,35 +24,35 @@ export function SourcesPage({ manifest }: { manifest: Manifest }) {
 			</section>
 
 			<ul className="source-cards">
-				{manifest.sources.map((source) => {
-					const localized = t.sources.items?.[source.id];
-					const title = localized?.title || source.title;
-					const attribution = localized?.attribution || source.attribution;
-					const description = localized?.description || source.description;
-					const license = localized?.license || source.license;
+				{sources.map((source) => {
 					const kindLabel =
 						(source.kind && t.sources.kinds?.[source.kind]) || source.kind;
+					const link = source.links[0];
 
 					return (
 						<li key={source.id}>
 							<div className="source-card-header">
-								<h3>{title}</h3>
+								<h3>{source.title}</h3>
 								{kindLabel && (
 									<span className="source-kind-pill">{kindLabel}</span>
 								)}
 							</div>
-							<p className="source-attribution">{attribution}</p>
-							{description && (
-								<p className="source-description">{description}</p>
+							{source.attribution && (
+								<p className="source-attribution">{source.attribution}</p>
 							)}
-							{license && (
+							{source.description && (
+								<p className="source-description">{source.description}</p>
+							)}
+							{source.license && (
 								<p className="source-license-line">
-									<strong>{t.sources.licenseLabel}</strong> {license}
+									<strong>{t.sources.licenseLabel}</strong> {source.license}
 								</p>
 							)}
-							<a href={source.url} target="_blank" rel="noreferrer">
-								{source.url.replace(/^https:\/\//, "")} ↗
-							</a>
+							{link && (
+								<a href={link.url} target="_blank" rel="noreferrer">
+									{link.label} ↗
+								</a>
+							)}
 						</li>
 					);
 				})}

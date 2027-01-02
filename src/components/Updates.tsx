@@ -43,7 +43,7 @@ export function UpdateNotice({ quiet }: { quiet: boolean }) {
 }
 
 /** Which version this is, and a way to look for a newer one. */
-export function UpdateSettings() {
+export function UpdateRow() {
 	const text = UPDATE_TEXT[useI18n().locale];
 	const status = useUpdateStatus();
 	const offered = status === "ready" || status === "applying";
@@ -51,30 +51,25 @@ export function UpdateSettings() {
 		status === "checking" || status === "downloading" || status === "applying";
 
 	return (
-		<section className="settings-section">
-			<h3>{text.section}</h3>
-			<div className="update-row">
-				<div>
-					<bdi dir="ltr">{__BUILD__}</bdi>
-					<p role="status">
-						{status === "unavailable" || status === "idle"
-							? null
-							: text[status]}
-					</p>
-				</div>
-				{status === "unavailable" ? null : (
-					<button
-						type="button"
-						className={offered ? "update-apply" : undefined}
-						disabled={busy}
-						onClick={() =>
-							offered ? appUpdates.apply() : void appUpdates.check()
-						}
-					>
-						{offered ? text.apply : text.check}
-					</button>
-				)}
+		<div className="update-row">
+			<div>
+				<bdi dir="ltr">{__BUILD__}</bdi>
+				<p role="status">
+					{status === "unavailable" || status === "idle" ? null : text[status]}
+				</p>
 			</div>
-		</section>
+			{status === "unavailable" ? null : (
+				<button
+					type="button"
+					className={offered ? "update-apply" : undefined}
+					disabled={busy}
+					onClick={() =>
+						offered ? appUpdates.apply() : void appUpdates.check()
+					}
+				>
+					{offered ? text.apply : text.check}
+				</button>
+			)}
+		</div>
 	);
 }

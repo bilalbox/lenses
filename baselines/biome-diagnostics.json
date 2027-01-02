@@ -32,21 +32,6 @@
 			"note": "Added via --update; replace with owning issue note."
 		},
 		{
-			"id": "src/components/SettingsModal.tsx|lint/a11y/noStaticElementInteractions",
-			"score": 1,
-			"note": "Added via --update; replace with owning issue note."
-		},
-		{
-			"id": "src/components/SettingsModal.tsx|lint/a11y/useKeyWithClickEvents",
-			"score": 1,
-			"note": "Added via --update; replace with owning issue note."
-		},
-		{
-			"id": "src/components/SettingsModal.tsx|lint/a11y/useValidAnchor",
-			"score": 1,
-			"note": "Added via --update; replace with owning issue note."
-		},
-		{
 			"id": "src/components/VerseIrabCitations.tsx|lint/suspicious/noArrayIndexKey",
 			"score": 1,
 			"note": "Added via --update; replace with owning issue note."
