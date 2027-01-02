@@ -12,6 +12,7 @@ import { useModalLifecycle } from "../lib/useModal";
 import { useHistoryEnabled } from "../lib/useSearchHistory";
 import { useSheetDrag } from "../lib/useSheetGestures";
 import { BookIcon, CheckIcon, CloseIcon, MoonIcon, SunIcon } from "./Icons";
+import { UpdateSettings } from "./Updates";
 
 interface Props {
 	isOpen: boolean;
@@ -252,6 +253,8 @@ export function SettingsModal({
 						</span>
 					</a>
 				</section>
+
+				<UpdateSettings />
 
 				{library ? (
 					<p className="settings-offline" role="status">

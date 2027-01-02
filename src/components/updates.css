@@ -1,0 +1,75 @@
+.update-notice.is-shown {
+	position: fixed;
+	/* Over the page and its clause stepper, under the word sheet. */
+	z-index: 35;
+	inset-inline: 0.75rem;
+	bottom: calc(var(--dock-h, 0px) + 0.75rem + env(safe-area-inset-bottom));
+	width: fit-content;
+	max-width: calc(100% - 1.5rem);
+	margin-inline: auto;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: flex-end;
+	gap: 0.5rem 1rem;
+	padding-block: 0.6rem;
+	padding-inline: 1rem 0.6rem;
+	border: 1px solid var(--line);
+	border-radius: 16px;
+	background: var(--paper);
+	color: var(--ink);
+	box-shadow: var(--shadow);
+	animation: fadeIn 0.2s ease;
+}
+.update-notice p,
+.update-row p {
+	margin: 0;
+}
+.update-notice p {
+	flex: 1 1 auto;
+}
+.update-notice-actions {
+	display: flex;
+	gap: 0.4rem;
+}
+.update-notice button,
+.update-row button {
+	min-height: 44px;
+	padding: 0.4rem 1rem;
+	border: 1px solid var(--line);
+	border-radius: 12px;
+	background: var(--bg-2);
+	color: var(--ink);
+	font-weight: 600;
+}
+.update-notice button.update-apply,
+.update-row button.update-apply {
+	border-color: transparent;
+	background: var(--teal);
+	color: #f6f1e7;
+}
+:root[data-theme="dark"] .update-notice button.update-apply,
+:root[data-theme="dark"] .update-row button.update-apply {
+	color: var(--on-accent);
+}
+.update-notice button:disabled,
+.update-row button:disabled {
+	opacity: 0.6;
+}
+.update-row {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.5rem 1rem;
+	min-height: 48px;
+	font-size: 0.9rem;
+}
+.update-row p {
+	color: var(--muted);
+}
+@media (prefers-reduced-motion: reduce) {
+	.update-notice.is-shown {
+		animation: none;
+	}
+}

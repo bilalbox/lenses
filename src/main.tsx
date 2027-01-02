@@ -15,9 +15,17 @@ import "@fontsource/noto-sans-arabic/arabic-700.css";
 import { registerSW } from "virtual:pwa-register";
 import { App } from "./App";
 import { I18nProvider } from "./lib/i18n/I18nContext";
+import { appUpdates } from "./lib/updates";
 import "./index.css";
 
-registerSW({ immediate: true });
+registerSW({
+	immediate: true,
+	onRegisteredSW: (_url, registration) => {
+		if (registration) appUpdates.watch(registration);
+	},
+	// Without this the page reloads by itself when another tab updates.
+	onNeedReload: () => {},
+});
 
 createRoot(document.getElementById("root")!).render(
 	<StrictMode>

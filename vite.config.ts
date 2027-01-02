@@ -1,12 +1,16 @@
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
 import { VitePWA } from "vite-plugin-pwa";
+import { buildStamp } from "./tools/pwakit/build-stamp.ts";
 
 export default defineConfig({
+	define: { __BUILD__: JSON.stringify(buildStamp()) },
 	plugins: [
 		react(),
 		VitePWA({
-			registerType: "autoUpdate",
+			// A newer version waits until the reader asks for it (src/lib/updates.ts):
+			// loading it reloads the page, and with it the question being answered.
+			registerType: "prompt",
 			includeAssets: [
 				"favicon.svg",
 				"favicon.png",
@@ -68,7 +72,7 @@ export default defineConfig({
 				maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
 				navigateFallback: "index.html",
 				navigateFallbackDenylist: [/^\/data\//],
-				skipWaiting: true,
+				// The library download on a first visit goes through the worker.
 				clientsClaim: true,
 				runtimeCaching: [
 					{

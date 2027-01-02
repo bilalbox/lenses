@@ -21,7 +21,7 @@ pnpm data:all      # rebuild layers with downloadable sources
 pnpm data:complete # also rebuild the iʿrāb dictionary from a local EPUB
 ```
 
-A production build registers a service worker. The shell is precached. Fonts and surah files are cached as they are fetched, and after the first verse appears the app keeps downloading the rest of the library in the background. A later visit, including an offline one, reads from that cache. Use the browser install prompt, or the Install button when the browser offers one.
+A production build registers a service worker. The shell is precached. Fonts and surah files are cached as they are fetched, and after the first verse appears the app keeps downloading the rest of the library in the background. A later visit, including an offline one, reads from that cache. A newer version downloads in the background and waits: the reader loads it from the notice or from Settings, or gets it once every Lenses tab has been closed. Use the browser install prompt, or the Install button when the browser offers one.
 
 ## Deploy
 

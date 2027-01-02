@@ -9,6 +9,7 @@ import {
 	SearchIcon,
 } from "./components/Icons";
 import { SettingsModal } from "./components/SettingsModal";
+import { UpdateNotice } from "./components/Updates";
 import {
 	homeVerse,
 	openingPath,
@@ -400,6 +401,7 @@ export function App() {
 					</button>
 				</nav>
 			) : null}
+			<UpdateNotice quiet={settingsOpen || route.page === "quiz"} />
 			<SettingsModal
 				isOpen={settingsOpen}
 				onClose={() => setSettingsOpen(false)}
